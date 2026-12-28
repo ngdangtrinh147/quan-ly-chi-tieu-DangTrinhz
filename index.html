@@ -144,6 +144,67 @@ html #app>div.fixed.bottom-0{background:color-mix(in srgb,var(--bg) 90%,#7c5cff)
 html #app #quick-save-btn{background:linear-gradient(135deg,#6440d8,#b3338f);color:#fff}
 html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)}
 </style>
+<style>
+@media (orientation:portrait){html.ios-app #app>header{padding-top:calc(max(env(safe-area-inset-top, 0px), 47px) + .5rem)}}
+</style>
+<script>if (window.navigator.standalone) document.documentElement.classList.add('ios-app');</script>
+<style id="dock-flush">
+html #app>div.fixed.bottom-0{bottom:0;width:100%;max-width:32rem;border-radius:24px 24px 0 0;border-width:1px 0 0;padding-bottom:max(4px,calc(env(safe-area-inset-bottom,0px) - 14px))}
+</style>
+<style id="all-tags">
+html #app{padding-bottom:21rem}
+#toast{bottom:18rem}
+</style>
+<style id="tags-on-focus">
+html #app #input-suggestions{display:flex;overflow:hidden;max-height:0;padding-top:0;padding-bottom:0;margin-top:0;opacity:0;visibility:hidden;transform:translateY(8px);
+  transition:max-height .32s cubic-bezier(.22,1,.36,1),padding .32s cubic-bezier(.22,1,.36,1),margin .32s cubic-bezier(.22,1,.36,1),opacity .2s ease,transform .32s cubic-bezier(.22,1,.36,1),visibility 0s .32s}
+html #app #input-suggestions.show{max-height:var(--tags-h,12rem);padding-top:.375rem;padding-bottom:.125rem;margin-top:0;opacity:1;visibility:visible;transform:none;transition-delay:0s}
+html #app{padding-bottom:14rem;transition:padding-bottom .32s ease}
+#toast{bottom:11rem}
+body:has(#input-suggestions.show) #toast{bottom:18rem}
+</style>
+<style id="vnd-fit">
+html #app #total-balance{font-size:clamp(1.6rem,8vw,2.4rem)}
+</style>
+<style id="extra-fx">
+@media (prefers-reduced-motion:no-preference){
+  html #app #tab-overview>div:first-child{position:relative;overflow:hidden}
+  #tab-overview>div:first-child::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);transform:translateX(-120%) skewX(-18deg);animation:fx-shine 5s ease-in-out infinite}
+  @keyframes fx-shine{0%{transform:translateX(-120%) skewX(-18deg)}35%,100%{transform:translateX(360%) skewX(-18deg)}}
+  .tab-panel:not(.hidden)>*{animation:fx-rise .45s cubic-bezier(.22,1,.36,1) backwards}
+  .tab-panel>*:nth-child(2){animation-delay:.06s!important}
+  .tab-panel>*:nth-child(3){animation-delay:.12s!important}
+  .tab-panel>*:nth-child(n+4){animation-delay:.18s!important}
+  .wallet-source-card{animation:fx-rise .45s cubic-bezier(.22,1,.36,1) backwards}
+  .wallet-source-card:nth-child(2){animation-delay:.08s}
+  .wallet-source-card:nth-child(3){animation-delay:.16s}
+  .wallet-source-card .bg-emerald-400{transform-origin:left;animation:fx-grow .9s .25s cubic-bezier(.22,1,.36,1) backwards;box-shadow:0 0 8px #34d399}
+  @keyframes fx-rise{from{opacity:0;translate:0 14px}}
+  @keyframes fx-grow{from{transform:scaleX(0)}}
+}
+#app button:active{scale:.95}
+.fx-coin{position:fixed;z-index:70;width:var(--d);height:var(--d);margin:calc(var(--d)/-2);border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff3b0,#f5b301 60%,#b97a00);box-shadow:inset 0 0 0 2px #ffd95a;color:#7a4d00;font:800 calc(var(--d)*.6)/var(--d) sans-serif;text-align:center}
+</style>
+<style id="pro-fx">
+html #app>header{transition:box-shadow .25s ease}
+html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
+@media (prefers-reduced-motion:no-preference){
+  #modal-overlay:not(.hidden){animation:pro-fade .22s ease-out}
+  #modal-overlay:not(.hidden)>div{animation:pro-sheet .36s cubic-bezier(.22,1,.36,1)}
+  html body #toast:not(.hidden){animation:pro-toast .38s cubic-bezier(.22,1,.36,1)}
+  .nav-btn.text-indigo-600 svg{animation:pro-pop .4s cubic-bezier(.34,1.56,.64,1)}
+  :is(#recent-tx-list,#ledger-list,#wallets-list,#rules-list,#top-people-list)>*{animation:pro-item .4s cubic-bezier(.22,1,.36,1) backwards}
+  :is(#recent-tx-list,#ledger-list,#wallets-list,#rules-list,#top-people-list)>:nth-child(2){animation-delay:.05s}
+  :is(#recent-tx-list,#ledger-list,#wallets-list,#rules-list,#top-people-list)>:nth-child(3){animation-delay:.1s}
+  :is(#recent-tx-list,#ledger-list,#wallets-list,#rules-list,#top-people-list)>:nth-child(n+4){animation-delay:.15s}
+  #budget-progress-bar{transition:width .8s cubic-bezier(.22,1,.36,1)!important}
+  @keyframes pro-fade{from{opacity:0}}
+  @keyframes pro-sheet{from{opacity:0;translate:0 40px}}
+  @keyframes pro-toast{from{opacity:0;translate:0 16px}}
+  @keyframes pro-pop{50%{scale:1.22}}
+  @keyframes pro-item{from{opacity:0;translate:-12px 0}}
+}
+</style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen">
 
@@ -153,35 +214,34 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
 (()=>{
   const c=document.getElementById('galaxy'),x=c.getContext('2d');
   const still=matchMedia('(prefers-reduced-motion: reduce)');
-  let w,h,stars=[],meteor=null,last=0,raf=0;
+  let w,h,coins=[],last=0,raf=0;
   function size(){
     const r=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;
     c.width=w*r;c.height=h*r;x.setTransform(r,0,0,r,0,0);
-    stars=Array.from({length:Math.min(160,Math.round(w*h/4000))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.3+.3,p:Math.random()*6.3,v:Math.random()*4+1}));
+    coins=Array.from({length:Math.min(28,Math.round(w*h/22000))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*7+5,p:Math.random()*6.3,v:Math.random()*22+14,s:Math.random()*1.6+.8}));
     draw(0,0);
   }
   function draw(t,dt){
     x.clearRect(0,0,w,h);
-    const rgb=document.documentElement.classList.contains('dark')?'235,230,255':'100,64,216';
-    for(const s of stars){
-      s.y=(s.y+s.v*dt)%h;
-      x.fillStyle=`rgba(${rgb},${.45+.4*Math.sin(t/900+s.p)})`;
-      x.beginPath();x.arc(s.x,s.y,s.r,0,6.3);x.fill();
+    x.globalAlpha=document.documentElement.classList.contains('dark')?.38:.3;
+    for(const o of coins){
+      o.y+=o.v*dt;if(o.y>h+o.r){o.y=-o.r;o.x=Math.random()*w;}
+      const k=Math.max(Math.abs(Math.cos(o.p+t/1000*o.s)),.12); // xu lật
+      x.save();x.translate(o.x,o.y);x.scale(k,1);
+      x.fillStyle='#f5b301';x.strokeStyle='#ffe08a';x.lineWidth=1.5;
+      x.beginPath();x.arc(0,0,o.r,0,6.3);x.fill();x.stroke();
+      x.beginPath();x.arc(0,0,o.r*.62,0,6.3);x.stroke();
+      x.fillStyle='#8a5a00';x.font=`700 ${o.r}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('₫',0,1);
+      x.restore();
     }
-    if(!meteor&&dt&&Math.random()<dt/7)meteor={x:Math.random()*w+w*.3,y:Math.random()*h*.3,a:1};
-    if(meteor){
-      const m=meteor;m.x-=380*dt;m.y+=210*dt;m.a-=dt;
-      x.strokeStyle=`rgba(${rgb},${Math.max(m.a,0)})`;x.lineWidth=1.5;
-      x.beginPath();x.moveTo(m.x,m.y);x.lineTo(m.x+70,m.y-39);x.stroke();
-      if(m.a<=0)meteor=null;
-    }
+    x.globalAlpha=1;
   }
   function loop(t){
     raf=requestAnimationFrame(loop);
     if(t-last<33)return;
     draw(t,Math.min((t-last)/1000,.1));last=t;
   }
-  function run(){cancelAnimationFrame(raf);meteor=null;if(still.matches)draw(0,0);else if(!document.hidden)raf=requestAnimationFrame(loop);}
+  function run(){cancelAnimationFrame(raf);if(still.matches)draw(0,0);else if(!document.hidden)raf=requestAnimationFrame(loop);}
   addEventListener('resize',size);
   document.addEventListener('visibilitychange',run);
   still.addEventListener?.('change',run);
@@ -227,26 +287,26 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
               <p class="text-xs font-medium text-slate-300">Tổng số dư hiện tại</p>
               <span id="current-month-label" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200">Tháng này</span>
             </div>
-            <h2 id="total-balance" class="text-3xl font-extrabold tracking-tight mt-1.5">0đ</h2>
+            <h2 id="total-balance" class="text-3xl font-extrabold tracking-tight mt-1.5">0 VNĐ</h2>
 
             <!-- Wallet Sources Breakdown -->
             <div class="mt-3.5">
-              <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 mb-2"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15a1 1 0 011 1v11a1 1 0 01-1 1H5a2 2 0 01-2-2V6a2 2 0 012-2h11v3M16 13.5h.01"/></svg> Nguồn tiền từ đâu</p>
+              <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 mb-2"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15a1 1 0 011 1v11a1 1 0 01-1 1H5a2 2 0 01-2-2V6a2 2 0 012-2h11v3M16 13.5h.01"/></svg> Nguồn tiền</p>
               <div id="overview-wallet-sources" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
             </div>
 
             <div class="grid grid-cols-3 gap-2 mt-3.5 pt-3.5 border-t border-white/10">
               <div>
                 <p class="text-[11px] text-emerald-300 font-medium">↗ Thu nhập</p>
-                <p id="month-income" class="text-sm font-bold text-white mt-0.5">0đ</p>
+                <p id="month-income" class="text-sm font-bold text-white mt-0.5">0 VNĐ</p>
               </div>
               <div>
                 <p class="text-[11px] text-rose-300 font-medium">↘ Chi tiêu</p>
-                <p id="month-expense" class="text-sm font-bold text-white mt-0.5">0đ</p>
+                <p id="month-expense" class="text-sm font-bold text-white mt-0.5">0 VNĐ</p>
               </div>
               <div>
                 <p class="text-[11px] text-indigo-300 font-medium">✨ Dư tháng</p>
-                <p id="month-net" class="text-sm font-bold text-white mt-0.5">0đ</p>
+                <p id="month-net" class="text-sm font-bold text-white mt-0.5">0 VNĐ</p>
               </div>
             </div>
           </div>
@@ -336,7 +396,7 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
               <svg id="donut-chart" viewBox="0 0 100 100" class="w-full h-full -rotate-90"></svg>
               <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
                 <span class="text-[10px] text-slate-400 font-medium">Tổng chi</span>
-                <span id="donut-total-text" class="text-xs font-extrabold text-slate-900 dark:text-white">0đ</span>
+                <span id="donut-total-text" class="text-xs font-extrabold text-slate-900 dark:text-white">0 VNĐ</span>
               </div>
             </div>
             <div id="donut-legend" class="w-full space-y-2 text-xs"></div>
@@ -452,7 +512,7 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
               <p id="preview-note" class="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">-</p>
             </div>
             <div class="text-right">
-              <p id="preview-amount" class="text-base font-extrabold tracking-tight text-rose-500">0đ</p>
+              <p id="preview-amount" class="text-base font-extrabold tracking-tight text-rose-500">0 VNĐ</p>
               <button id="preview-edit-amount-btn" class="text-[10px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Sửa số tiền</button>
             </div>
           </div>
@@ -503,13 +563,17 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
         </div>
 
         <!-- Quick suggestion chips -->
-        <div id="input-suggestions" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 pb-0.5">
+        <div id="input-suggestions" class="flex flex-wrap items-center gap-1.5 pt-1.5 pb-0.5">
           <span class="text-[11px] text-slate-400 shrink-0 mr-0.5">⚡ Thử:</span>
-          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">ăn cơm sườn 28k</button>
-          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">nạp tiền ngân hàng 500k</button>
-          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">chuyển tiền cho Mẹ 500k</button>
-          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">nhận lương 8tr</button>
-          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">uống cafe 1.5 xị</button>
+          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Ăn cơm</button>
+          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Nạp ngân hàng</button>
+          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Nhận tiền mặt</button>
+          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Nhận tiền tài khoản</button>
+          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Chuyển tiền cho Mẹ</button>
+          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Mua đồ ăn và nước uống</button>
+          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Mua quần áo</button>
+          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Tiền điện nước</button>
+          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Tiền wifi</button>
         </div>
       </section>
 
@@ -568,7 +632,7 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return null;
         if (!ctx) ctx = new AudioCtx();
-        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        if (ctx.state !== 'running') ctx.resume().catch(() => {});
         return ctx;
       }
 
@@ -597,50 +661,45 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
         osc.stop(now + duration + 0.02);
       }
 
+      let lastTick = 0;
+
+      // Một tiếng xu kim loại: nhiều bồi âm lệch nhau, bồi cao tắt nhanh hơn
+      function coin({ freq = 2100, delay = 0, gain = 0.07, duration = 0.35 } = {}) {
+        [[1, 1, 1], [1.483, 0.6, 0.7], [2.41, 0.35, 0.45], [3.27, 0.18, 0.3]].forEach(([r, g, d]) =>
+          tone({ freq: freq * r, duration: duration * d, gain: gain * g, delay }));
+      }
+      // Nhiều xu rơi liên tiếp
+      function spill(freqs, gap = 0.07, delay = 0, gain = 0.06) {
+        freqs.forEach((freq, i) => coin({ freq, gain, delay: delay + i * gap, duration: i === freqs.length - 1 ? 0.5 : 0.18 }));
+      }
+
       return {
-        save(type = 'expense') {
-          if (type === 'income') {
-            tone({ freq: 587.33, duration: 0.11, type: 'triangle', gain: 0.09, delay: 0 });
-            tone({ freq: 880, duration: 0.18, type: 'triangle', gain: 0.1, delay: 0.08 });
-          } else if (type === 'transfer') {
-            tone({ freq: 440, endFreq: 660, duration: 0.14, type: 'sine', gain: 0.08, delay: 0 });
-            tone({ freq: 660, endFreq: 520, duration: 0.14, type: 'sine', gain: 0.07, delay: 0.1 });
-          } else {
-            tone({ freq: 523.25, duration: 0.09, type: 'sine', gain: 0.08, delay: 0 });
-            tone({ freq: 392.0, duration: 0.13, type: 'sine', gain: 0.07, delay: 0.06 });
-          }
+        tick(up, p = 0) {
+          if (!ctx || ctx.state !== 'running') return;
+          const ms = performance.now();
+          if (ms - lastTick < 60) return;
+          lastTick = ms;
+          coin({ freq: up ? 2200 + 900 * p : 2900 - 900 * p, duration: 0.07, gain: 0.045 });
         },
-        delete() {
-          tone({ freq: 340, endFreq: 170, duration: 0.16, type: 'sawtooth', gain: 0.045, delay: 0 });
+        save(type) {
+          if (type === 'income') spill([1975, 2350, 2090, 2637, 3136]);
+          else if (type === 'transfer') spill([2093, 2637], 0.12);
+          else spill([2350, 1760, 1397], 0.09);
         },
-        undo() {
-          tone({ freq: 392, endFreq: 587.33, duration: 0.14, type: 'triangle', gain: 0.08, delay: 0 });
+        unlock() {
+          if (state && state.soundEnabled !== false) getCtx();
         },
+        balance(up) {
+          spill(up ? [2093, 2637, 3136] : [2350, 1568], 0.13, 1.45, 0.08);
+        },
+        delete() { spill([1400, 1050, 780], 0.08, 0, 0.05); },
+        undo() { spill([1568, 2350], 0.07); },
         warn() {
-          tone({ freq: 290, duration: 0.09, type: 'square', gain: 0.035, delay: 0 });
-          tone({ freq: 240, duration: 0.12, type: 'square', gain: 0.035, delay: 0.1 });
+          coin({ freq: 620, duration: 0.12, gain: 0.08 });
+          coin({ freq: 560, duration: 0.16, gain: 0.08, delay: 0.13 });
         },
-        tap() {
-          tone({ freq: 680, duration: 0.04, type: 'sine', gain: 0.035, delay: 0 });
-        },
-        toggle(enabled) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          if (!ctx) ctx = new AudioCtx();
-          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-          const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const g = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(enabled ? 620 : 380, now);
-          osc.frequency.exponentialRampToValueAtTime(enabled ? 860 : 260, now + 0.1);
-          g.gain.setValueAtTime(0.06, now);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
-          osc.connect(g);
-          g.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.14);
-        }
+        tap() { coin({ freq: 2500, duration: 0.09, gain: 0.03 }); },
+        toggle(enabled) { if (enabled) spill([2093, 3136], 0.09); }
       };
     })();
 
@@ -735,12 +794,15 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
     // 2. VIETNAMESE NLP PARSER ENGINE
     // =========================================================
     function parseVietnameseAmount(text) {
-      const regex = /(?<!\w)(\d+(?:[.,]\d+)?)\s*(k|nghìn|ngàn|nghin|ngan|xị|xi|m|tr|triệu|trieu|củ|cu|đ|d|vnd)?(?:(?<=tr|triệu|trieu|củ|cu|m)(?:\s+(?=\d{1,3}\s*$))?(\d{1,3}))?(?!\w)/gi;
+      const regex = /(?<!\w)(\d{1,3}(?:[.,]\d{3})+(?!\d)|\d+(?:[.,]\d+)?)\s*(k|nghìn|ngàn|nghin|ngan|xị|xi|m|tr|triệu|trieu|củ|cu|đ|d|vnd)?(?:(?<=tr|triệu|trieu|củ|cu|m)(?:\s+(?=\d{1,3}\s*$))?(\d{1,3}))?(?!\w)/gi;
       let match;
       let best = null;
+      let bare = null; // số không ghi đơn vị, vd "200" = 200k
 
       while ((match = regex.exec(text)) !== null) {
-        const rawNum = match[1].replace(',', '.');
+        const unit0 = (match[2] || '').toLowerCase();
+        const grouped = /^\d{1,3}([.,]\d{3})+$/.test(match[1]) && ['', 'đ', 'd', 'vnd'].includes(unit0); // 200.000
+        const rawNum = grouped ? match[1].replace(/[.,]/g, '') : match[1].replace(',', '.');
         const num = parseFloat(rawNum);
         if (isNaN(num) || num <= 0) continue;
 
@@ -753,13 +815,21 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
         else if (['m', 'tr', 'triệu', 'trieu', 'củ', 'cu'].includes(unit)) { multiplier = 1000000; hasUnit = true; }
         else if (['đ', 'd', 'vnd'].includes(unit)) { multiplier = 1; hasUnit = true; }
 
-        if (!hasUnit && num < 1000) continue;
+        if (!hasUnit && num < 1000) {
+          // Bỏ qua số lượng nhỏ (2 cái, 3 người) và ngày tháng (tháng 12, 15/7)
+          const before = text.slice(0, match.index);
+          const after = text.slice(match.index + match[0].length);
+          if (Number.isInteger(num) && num >= 10 && !/(tháng|ngày|năm|\/)\s*$/i.test(before) && !after.startsWith('/')) {
+            bare = { amount: num * 1000, matchedText: match[1], index: match.index };
+          }
+          continue;
+        }
 
         const tail = match[3] ? Number(match[3].padEnd(6, '0')) : 0; // 1tr5, 1tr520
         const amount = Math.round(num * multiplier) + tail;
         best = { amount, matchedText: match[0], index: match.index };
       }
-      return best;
+      return best || bare;
     }
 
     function parseVietnameseInput(rawText) {
@@ -790,7 +860,7 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
       }
 
       if (!matchedRule) {
-        if (/nạp tiền|nộp tiền|rút tiền|chuyển ví|chuyển qua|nạp vào ngân hàng|rút về/i.test(lower)) {
+        if (/nạp tiền|nộp tiền|rút tiền|chuyển ví|chuyển qua|nạp vào ngân hàng|nạp ngân hàng|rút về/i.test(lower)) {
           type = 'transfer';
           category = 'Chuyển ví nội bộ';
           const cashWallet = state.wallets.find(w => w.name.toLowerCase().includes('mặt'));
@@ -802,11 +872,11 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
             walletId = cashWallet.id;
             toWalletId = bankWallet.id;
           }
-        } else if (/nhận lương|lương|thưởng|được chuyển|thu nhập|bán hàng|lãi/i.test(lower)) {
+        } else if (/nhận lương|lương|thưởng|được chuyển|thu nhập|bán hàng|lãi|nhận tiền/i.test(lower)) {
           type = 'income';
           if (/lương/i.test(lower)) category = 'Lương';
           else if (/thưởng/i.test(lower)) category = 'Thưởng';
-          else if (/được chuyển/i.test(lower)) category = 'Được chuyển';
+          else if (/được chuyển|tài khoản/i.test(lower)) category = 'Được chuyển';
           else if (/bán/i.test(lower)) category = 'Bán hàng';
           else category = 'Thu nhập khác';
         } else if (/chuyển tiền|chuyển khoản|ck\b|cho vay|trả nợ|tạm ứng|mượn/i.test(lower)) {
@@ -815,6 +885,9 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
           else if (/trả nợ/i.test(lower)) category = 'Trả nợ';
           else if (/tạm ứng/i.test(lower)) category = 'Tạm ứng';
           else category = 'Người thân / Chuyển khoản';
+        } else if (/tiền điện|điện nước|tiền nước|wifi|internet/i.test(lower)) {
+          type = 'expense';
+          category = 'Hóa đơn';
         } else if (/ăn|cơm|phở|bún|trà sữa|cafe|cà phê|nước|lẩu|nhậu|bánh/i.test(lower)) {
           type = 'expense';
           category = 'Ăn uống';
@@ -843,7 +916,7 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
       if (!note) note = category;
       note = note.charAt(0).toUpperCase() + note.slice(1);
 
-      if (!toWalletId && /chuyển|ngân hàng|bank|lương/i.test(lower)) {
+      if (!toWalletId && /chuyển|ngân hàng|tài khoản|bank|lương/i.test(lower)) {
         const bank = state.wallets.find(w => w.name.toLowerCase().includes('ngân hàng'));
         if (bank) walletId = bank.id;
       }
@@ -866,7 +939,7 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
     // 3. HELPERS & FORMATTING
     // =========================================================
     function formatVND(num) {
-      return (Number(num) || 0).toLocaleString('vi-VN') + 'đ';
+      return (Number(num) || 0).toLocaleString('vi-VN') + ' VNĐ';
     }
 
     function getWalletName(id) {
@@ -1095,11 +1168,6 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
       missingWarning.classList.add('hidden');
       draftTx = null;
 
-      showToast(`Đã lưu: ${newTx.note} (${formatVND(newTx.amount)})`, () => {
-        state.transactions = state.transactions.filter(t => t.id !== newTx.id);
-        saveState();
-        renderAll();
-      });
     }
 
     smartInput.addEventListener('input', handleSmartInput);
@@ -1125,8 +1193,9 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
     document.querySelectorAll('.suggestion-chip').forEach(btn => {
       btn.addEventListener('click', () => {
         SoundFX.tap();
-        smartInput.value = btn.textContent;
+        smartInput.value = btn.textContent + ' ';
         handleSmartInput();
+        smartInput.focus();
       });
     });
 
@@ -1293,6 +1362,7 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
       `;
     }
 
+    let lastTotalBal = null;
     function renderOverview() {
       const now = new Date();
       const thisMonth = now.toISOString().slice(0, 7);
@@ -1313,6 +1383,8 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
       document.getElementById('current-month-label').textContent = `Tháng ${now.getMonth() + 1}/${now.getFullYear()}`;
       const totalBal = getTotalBalance();
       document.getElementById('total-balance').textContent = formatVND(totalBal);
+      if (lastTotalBal !== null && totalBal !== lastTotalBal) SoundFX.balance(totalBal > lastTotalBal);
+      lastTotalBal = totalBal;
       document.getElementById('month-income').textContent = formatVND(mIncome);
       document.getElementById('month-expense').textContent = formatVND(mExpense);
       const mNet = mIncome - mExpense;
@@ -1884,6 +1956,7 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
         { input: 'mua đồ 1tr5', check: r => r.amount === 1500000 },
         { input: 'mua đồ 1tr520', check: r => r.amount === 1520000 },
         { input: 'mua đồ 1,5tr', check: r => r.type === 'expense' && r.amount === 1500000 },
+        { input: 'ăn cơm 200', check: r => r.amount === 200000 },
         { input: 'đi chợ mua rau', check: r => r.hasAmount === false && r.amount === 0 }
       ];
 
@@ -1930,33 +2003,8 @@ html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)
     applyTheme(state.theme);
     renderAll();
   </script>
-<canvas id="galaxy" aria-hidden="true"></canvas>
 <script>
-(()=>{
-const c=document.getElementById('galaxy'),g=c.getContext('2d');
-const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let W,H,stars,meteor=null;
-function size(){W=c.width=innerWidth;H=c.height=innerHeight;
- stars=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,p:Math.random()*6.28}));}
-function draw(t){
- const dark=document.documentElement.classList.contains('dark');g.clearRect(0,0,W,H);
- [[.15,.2,'124,92,255'],[.9,.55,'228,92,255'],[.3,.9,'77,180,255']].forEach(([x,y,col])=>{
-  const n=g.createRadialGradient(W*x,H*y,0,W*x,H*y,W*.8);n.addColorStop(0,`rgba(${col},.2)`);n.addColorStop(1,`rgba(${col},0)`);g.fillStyle=n;g.fillRect(0,0,W,H);});
- g.fillStyle=dark?'#fff':'#6a3df0';
- for(const s of stars){g.globalAlpha=.35+.55*Math.abs(Math.sin(s.p+t/1100));g.beginPath();g.arc(s.x,(s.y+t*s.r*.002)%H,s.r,0,6.3);g.fill();}
- if(!calm&&!meteor&&Math.random()<.004)meteor={x:Math.random()*W,y:Math.random()*H*.4,life:1};
- if(meteor){const m=meteor;g.globalAlpha=m.life;g.strokeStyle=dark?'#cfc3ff':'#6a3df0';g.lineWidth=2;g.beginPath();g.moveTo(m.x,m.y);g.lineTo(m.x-60,m.y-30);g.stroke();m.x+=9;m.y+=4.5;if((m.life-=.02)<=0)meteor=null;}
- g.globalAlpha=1;if(!calm)requestAnimationFrame(draw);
-}
-addEventListener('resize',()=>{size();if(calm)draw(0)});size();draw(0);
-const total=document.getElementById('total-balance');
-new MutationObserver(()=>{if(calm)return;const r=total.getBoundingClientRect();
- for(let i=0;i<18;i++){const e=document.createElement('i'),a=i/18*6.28,col=['#4de1ff','#e45cff','#ffe27a'][i%3];
-  e.className='spark';e.style.cssText=`left:${r.left+60}px;top:${Math.max(r.top+20,80)}px;background:${col};box-shadow:0 0 10px ${col}`;document.body.appendChild(e);
-  e.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*90}px,${Math.sin(a)*90}px) scale(0)`,opacity:0}],{duration:750,easing:'ease-out'}).onfinish=()=>e.remove();}
-}).observe(total,{childList:true,characterData:true,subtree:true});
 try{if(!localStorage.getItem('galaxyTheme')){state.theme='dark';applyTheme('dark');saveState();localStorage.setItem('galaxyTheme','1');}}catch(e){}
-})();
 </script>
 <script>
 try{if(!localStorage.getItem('galaxy-theme')){state.theme='dark';applyTheme('dark');saveState();localStorage.setItem('galaxy-theme','1');}}catch(e){}
@@ -1971,10 +2019,10 @@ try{if(!localStorage.getItem('galaxy-theme')){state.theme='dark';applyTheme('dar
 (()=>{
   const still=matchMedia('(prefers-reduced-motion: reduce)');
   const read=t=>{
-    const m=t.trim().replace(/\u2212/g,'-').match(/^([+-]*)([\d.]+)(tr(\d*)|k|đ)$/);
+    const m=t.trim().replace(/\u2212/g,'-').match(/^([+-]*)([\d.]+)(tr(\d*)|k|đ|\s*VNĐ)$/);
     if(!m)return NaN;
     const n=Number(m[2].replace(/\./g,''));
-    const v=m[3]==='đ'?n:m[3]==='k'?n*1000:n*1000000+Number((m[4]||'').padEnd(6,'0'));
+    const v=m[3].endsWith('Đ')||m[3]==='đ'?n:m[3]==='k'?n*1000:n*1000000+Number((m[4]||'').padEnd(6,'0'));
     return m[1].includes('-')?-v:v;
   };
   function roll(el,from,to,done){
@@ -1989,9 +2037,9 @@ try{if(!localStorage.getItem('galaxy-theme')){state.theme='dark';applyTheme('dar
     let start;show(from);
     el._raf=requestAnimationFrame(function step(t){
       start??=t;
-      const k=Math.min((t-start)/900,1);
+      const k=Math.min((t-start)/1400,1);
       el._now=Math.round((from+(to-from)*(1-Math.pow(1-k,3)))/1000)*1000;
-      if(k<1){show(el._now);el._raf=requestAnimationFrame(step);}
+      if(k<1){if(el.textContent!==plus+formatVND(el._now))SoundFX.tick(to>from,k);show(el._now);el._raf=requestAnimationFrame(step);}
       else{el._own=finish;el.textContent=finish;}
     });
   }
@@ -2022,62 +2070,219 @@ try{if(!localStorage.getItem('galaxy-theme')){state.theme='dark';applyTheme('dar
   wallets();
 })();
 </script>
-<style id="save-fx-style">
-#save-fx{position:fixed;inset:0;z-index:60;pointer-events:none;display:grid;place-content:center;justify-items:center;gap:14px;--c:#fb7185}
-#save-fx .ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:#17103d;border:3px solid var(--c);box-shadow:0 0 40px var(--c);animation:sfx-pop 1.4s ease forwards}
-#save-fx path{fill:none;stroke:var(--c);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:sfx-draw .4s .2s ease-out forwards}
-#save-fx b{color:#fff;background:#17103d;padding:6px 16px;border-radius:99px;font-size:18px;animation:sfx-pop 1.4s ease forwards}
-#save-fx i{position:absolute;left:50%;top:calc(50% - 25px);width:8px;height:8px;border-radius:50%;background:var(--c);animation:sfx-fly .9s .15s ease-out both}
-@keyframes sfx-pop{0%{opacity:0;scale:.4}18%{opacity:1;scale:1.12}28%,75%{opacity:1;scale:1}100%{opacity:0;translate:0 -30px}}
-@keyframes sfx-draw{to{stroke-dashoffset:0}}
-@keyframes sfx-fly{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.2)}}
-@media (prefers-reduced-motion:reduce){#save-fx i{display:none}}
-</style>
-<script id="save-fx">
-window.showSaveFx=(type,amount)=>{
+<script id="save-fx-script">
+window.showSaveFx=()=>{
   document.getElementById('save-fx')?.remove();
-  const box=document.createElement('div');
-  box.id='save-fx';box.setAttribute('aria-hidden','true');
-  box.style.setProperty('--c',{income:'#34d399',transfer:'#a78bfa'}[type]||'#fb7185');
-  const sign={income:'+',expense:'-'}[type]||'';
-  box.innerHTML='<div class="ring"><svg width="52" height="52" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div><b></b>';
-  box.querySelector('b').textContent=sign+formatVND(amount);
-  for(let n=0;n<18;n++){
-    const dot=document.createElement('i'),a=n/18*Math.PI*2,d=80+Math.random()*70;
-    dot.style.setProperty('--x',Math.cos(a)*d+'px');
-    dot.style.setProperty('--y',Math.sin(a)*d+'px');
-    box.appendChild(dot);
-  }
-  document.body.appendChild(box);
-  setTimeout(()=>box.remove(),1500);
+  document.querySelectorAll('[data-fx-hidden]').forEach(el=>el.style.visibility='');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const tx=state.transactions[0],list=document.getElementById('recent-tx-list');
+  const i=[...state.transactions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).indexOf(tx);
+  // Chỉ đáp xuống danh sách khi đang mở tab Tổng quan
+  const row=list.offsetParent&&i>=0?list.children[i]:null;
+  if(row){row.style.visibility='hidden';row.dataset.fxHidden='1';}
+  requestAnimationFrame(()=>{
+    let box;
+    if(row){box=row.cloneNode(true);}
+    else{const t=document.createElement('template');t.innerHTML=renderTxItem(tx).trim();box=t.content.firstElementChild;}
+    let to=null;
+    if(row){
+      row.getAnimations().forEach(a=>a.cancel());
+      row.classList.remove('tx-new');row.style.animation='none';
+      to=row.getBoundingClientRect();
+    }
+    const w=to?to.width:Math.min(innerWidth-32,440);
+    box.id='save-fx';box.classList.remove('tx-new');box.setAttribute('aria-hidden','true');
+    box.style.cssText=`position:fixed;visibility:visible;animation:none;margin:0;z-index:60;pointer-events:none;width:${w}px;left:${(innerWidth-w)/2}px;top:${innerHeight*.3}px;background:var(--card);border-radius:18px;box-shadow:0 0 0 2px #a78bfa,0 18px 50px -8px rgba(167,139,250,.8)`;
+    document.querySelector('#app main').appendChild(box);
+    const from=box.getBoundingClientRect();
+    const dx=to?to.left-from.left:0,dy=to?to.top-from.top:innerHeight-from.top;
+    box.animate([
+      {opacity:0,transform:'scale(.6)',offset:0},
+      {opacity:1,transform:'scale(1.08)',offset:.18},
+      {opacity:1,transform:'scale(1.04)',offset:.55,easing:'cubic-bezier(.55,0,.85,.4)'},
+      {opacity:to?1:0,transform:`translate(${dx}px,${dy}px) scale(1)`,offset:.88},
+      {opacity:to?1:0,transform:`translate(${dx}px,${dy}px) scale(${to?'1.03,.9':'.5'})`,offset:.94},
+      {opacity:to?1:0,transform:`translate(${dx}px,${dy}px) scale(1)`,offset:1}
+    ],{duration:1400,fill:'forwards'}).onfinish=()=>{
+      box.remove();
+      if(!row)return;
+      row.style.visibility='';delete row.dataset.fxHidden;
+      row.animate([{boxShadow:'0 0 0 2px #a78bfa,0 0 26px 2px rgba(167,139,250,.75)'},{boxShadow:'0 0 0 0 transparent'}],{duration:900});
+    };
+  });
 };
 </script>
 <style id="tx-fx-style">
 .tx-new{position:relative;animation:txglow 1.8s ease-out}
 @keyframes txglow{0%,45%{box-shadow:0 0 0 2px #a78bfa,0 0 26px 2px rgba(167,139,250,.75)}100%{box-shadow:0 0 0 0 transparent}}
 </style>
-<script id="tx-fx">
+<script id="sound-unlock">
+['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>SoundFX.unlock(),{capture:true,passive:true}));
+</script>
+<script id="tags-on-focus-js">
 (()=>{
-  const list=document.getElementById('recent-tx-list');
-  const still=matchMedia('(prefers-reduced-motion: reduce)');
-  const ids=()=>new Set(state.transactions.map(t=>t.id));
-  let known=ids();
-  new MutationObserver(()=>{
-    const shown=[...state.transactions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
-    const before=known;known=ids();
-    if(still.matches)return;
-    shown.forEach((tx,i)=>{
-      const row=list.children[i];
-      if(!row||before.has(tx.id))return;
-      row.classList.add('tx-new');
-      const h=row.offsetHeight;
-      const open=h?{height:'0px',paddingTop:0,paddingBottom:0}:{};
-      row.animate([
-        {...open,opacity:0,transform:'translateX(60px) scale(.9)',overflow:'hidden'},
-        {...(h?{height:h+'px'}:{}),opacity:1,transform:'none',overflow:'hidden'}
-      ],{duration:550,easing:'cubic-bezier(.2,.9,.3,1.2)',delay:i*60,fill:'backwards'});
+  const input=document.getElementById('smart-input'),box=document.getElementById('input-suggestions');
+  let t;
+  input.addEventListener('focus',()=>{clearTimeout(t);box.style.setProperty('--tags-h',(box.scrollHeight+8)+'px');box.classList.add('show');});
+  // Chờ một chút rồi mới ẩn, để cú chạm vào nút kịp được nhận
+  input.addEventListener('blur',()=>{t=setTimeout(()=>box.classList.remove('show'),250);});
+  // Bấm tag hoặc nút Lưu không làm mất con trỏ trong khung gõ
+  [box,document.getElementById('quick-save-btn'),document.getElementById('preview-save-btn')]
+    .forEach(el=>el.addEventListener('mousedown',e=>e.preventDefault()));
+})();
+</script>
+<script id="extra-fx-js">
+(()=>{
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  // Xu bắn ra rồi rơi xuống
+  function burst(x,y,count,spread,size){
+    for(let i=0;i<count;i++){
+      const el=document.createElement('i');el.className='fx-coin';el.textContent='₫';
+      el.style.cssText=`left:${x}px;top:${y}px;--d:${size+Math.random()*6}px`;
+      document.body.appendChild(el);
+      const dx=(Math.random()-.5)*spread,up=spread*(.4+Math.random()*.6),spin=360+Math.random()*720;
+      el.animate([
+        {transform:'translate(0,0) rotateY(0)',opacity:1},
+        {transform:`translate(${dx*.6}px,${-up}px) rotateY(${spin/2}deg)`,opacity:1,offset:.4},
+        {transform:`translate(${dx}px,${up*.7}px) rotateY(${spin}deg)`,opacity:0}
+      ],{duration:600+Math.random()*400,easing:'cubic-bezier(.3,.6,.6,1)',fill:'forwards'}).onfinish=()=>el.remove();
+    }
+  }
+  // Chạm nút: vài xu nhỏ
+  document.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button'))burst(e.clientX,e.clientY,3,60,12);
+  },{passive:true});
+  // Lưu giao dịch: chùm xu lớn; thu nhập thì nhiều hơn
+  const save=SoundFX.save;
+  SoundFX.save=type=>{save(type);burst(innerWidth/2,innerHeight*.6,type==='income'?26:12,220,18);};
+})();
+</script>
+<script id="pro-fx-js">
+(()=>{
+  // Đổ bóng thanh tiêu đề khi cuộn trang
+  const h=document.querySelector('#app>header');
+  const on=()=>h.classList.toggle('scrolled',scrollY>4);
+  addEventListener('scroll',on,{passive:true});on();
+})();
+</script>
+<script id="fly-tx-js">
+// Lưu giao dịch: khung giao dịch hiện giữa màn hình rồi bay xuống "Giao dịch gần đây"
+window.showSaveFx=()=>{
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const tx=state.transactions[0];
+  // Đợi các hiệu ứng khác gắn vào dòng mới xong rồi mới xử lý
+  setTimeout(()=>{
+    const list=document.getElementById('recent-tx-list');
+    const i=[...state.transactions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).findIndex(t=>t.id===tx.id);
+    const row=list.children[i<0?0:i];
+    if(!row)return;
+    row.getAnimations().forEach(a=>a.cancel());
+    row.classList.remove('tx-new');
+    const visible=row.offsetHeight>0; // false khi đang ở tab khác
+    const box=document.createElement('div');
+    box.innerHTML=renderTxItem(tx);
+    const card=visible&&i>=0?row.cloneNode(true):box.firstElementChild;
+    const own=visible&&i>=0;
+    if(own){
+      row.style.visibility='hidden';
+      const r=row.getBoundingClientRect();
+      if(r.top<70||r.bottom>innerHeight-220)scrollBy({top:r.top-innerHeight*.45,behavior:'smooth'});
+    }
+    const w=visible?row.offsetWidth:Math.min(innerWidth-32,420);
+    const s=getComputedStyle(row);
+    const dark=document.documentElement.classList.contains('dark');
+    Object.assign(card.style,{position:'fixed',left:(innerWidth-w)/2+'px',top:'28vh',width:w+'px',margin:0,zIndex:90,pointerEvents:'none',
+      visibility:'visible',background:dark?'#1b1540':'#fff',borderRadius:s.borderRadius==='0px'?'18px':s.borderRadius,
+      boxShadow:'0 18px 45px -8px rgba(124,92,255,.75),0 0 0 2px #a78bfa'});
+    document.body.appendChild(card);
+    card.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1.06)',offset:.7},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'});
+    setTimeout(()=>{
+      const from=card.getBoundingClientRect();
+      const nav=document.querySelector('.nav-btn');
+      const to=(own?row:visible?list:nav).getBoundingClientRect();
+      const dx=to.left+(own?0:(to.width-from.width)/2)-from.left, dy=to.top-from.top;
+      const end=`translate(${dx}px,${dy}px) scale(${own?1:.2})`;
+      card.animate([
+        {transform:'none'},
+        {transform:`translate(${dx*.5}px,${dy*.5-50}px) scale(1.04) rotate(-3deg)`,offset:.45},
+        {transform:end,opacity:own?1:0}
+      ],{duration:650,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}).onfinish=()=>{
+        card.remove();
+        row.style.visibility='';
+        if(own){row.classList.add('tx-new');row.animate([{scale:1.05},{scale:.97},{scale:1}],{duration:300});}
+      };
+    },800);
+  },30);
+};
+</script>
+<style id="magic-fx">
+@media (prefers-reduced-motion:no-preference){
+  html #app #tab-overview>div:first-child{transition:transform .25s ease-out}
+  .fx-glare{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(220px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.22),transparent 70%)}
+  html #app>div.fixed.bottom-0:focus-within{animation:fx-aura 3s linear infinite}
+  @keyframes fx-aura{0%,100%{box-shadow:0 0 22px -4px #a78bfa}33%{box-shadow:0 0 22px -4px #34d399}66%{box-shadow:0 0 22px -4px #f472b6}}
+  .fx-drop{position:fixed;left:0;top:0;z-index:65;pointer-events:none;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 0 0 2px #a78bfa,0 18px 40px -8px rgba(0,0,0,.5)}
+  .fx-drop>*{margin:0!important}
+  .fx-coin{position:fixed;pointer-events:none;z-index:75}
+  .fx-coin{top:-30px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffbe2e 55%,#c98500);border:1px solid #a86d00}
+}
+</style>
+<script id="magic-fx-js">
+(()=>{
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const add=(cls,parent=document.body)=>{const el=document.createElement('i');el.className=cls;el.setAttribute('aria-hidden','true');parent.appendChild(el);return el;};
+
+  // 1. Thẻ số dư nghiêng 3D và phản chiếu ánh sáng theo ngón tay/chuột
+  const card=document.querySelector('#tab-overview>div:first-child');
+  if(card){
+    const glare=add('fx-glare',card);
+    const reset=()=>{card.style.transform='';glare.style.opacity=0;};
+    card.addEventListener('pointermove',e=>{
+      const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      card.style.transform=`perspective(800px) rotateX(${(.5-y)*7}deg) rotateY(${(x-.5)*7}deg)`;
+      glare.style.setProperty('--gx',x*100+'%');glare.style.setProperty('--gy',y*100+'%');glare.style.opacity=1;
     });
-  }).observe(list,{childList:true});
+    ['pointerleave','pointerup','pointercancel'].forEach(ev=>card.addEventListener(ev,reset));
+  }
+
+  // 4. Mưa xu vàng khi lưu khoản thu
+  // Khung giao dịch hiện giữa màn hình rồi rơi xuống "Giao dịch gần đây" (không cuộn trang)
+  function drop(){
+    const tx=state.transactions[0],list=document.getElementById('recent-tx-list');
+    const i=[...state.transactions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).indexOf(tx);
+    const row=list&&i>=0?list.children[i]:null;
+    const rr=row?.getBoundingClientRect(),shown=!!rr&&rr.width>0;
+    const w=shown?list.getBoundingClientRect().width:Math.min(innerWidth-32,440);
+    const box=document.createElement('div');box.className='fx-drop';box.setAttribute('aria-hidden','true');
+    if(row)box.appendChild(row.cloneNode(true));
+    else box.textContent=tx.note+' · '+formatVND(tx.amount);
+    box.style.width=w+'px';
+    document.getElementById('app').appendChild(box);
+    const h=box.offsetHeight,x=(innerWidth-w)/2,y=innerHeight*.36;
+    const tx2=shown?list.getBoundingClientRect().left:x;
+    const ty=shown?Math.max(-h-20,Math.min(rr.top,innerHeight+20)):innerHeight+20;
+    const at=(px,py,s,r=0)=>`translate(${px}px,${py}px) scale(${s}) rotate(${r}deg)`;
+    if(shown)row.animate([{opacity:0},{opacity:0}],{duration:1400});
+    box.animate([
+      {transform:at(x,y+30,.6),opacity:0},
+      {transform:at(x,y,1.06),opacity:1,offset:.2},
+      {transform:at(x,y,1),opacity:1,offset:.5},
+      {transform:at(x,y-22,1,-3),opacity:1,offset:.62,easing:'cubic-bezier(.5,0,.9,.5)'},
+      {transform:at(tx2,ty,1),opacity:1}
+    ],{duration:1400,fill:'forwards'}).onfinish=()=>{
+      box.remove();
+      if(shown&&row.isConnected)row.animate([{scale:1.06,boxShadow:'0 0 26px 4px #a78bfa'},{scale:.98},{scale:1,boxShadow:'0 0 0 0 transparent'}],{duration:600});
+    };
+  }
+  window.showSaveFx=(type,amount)=>{
+    drop();
+    if(type!=='income')return;
+    for(let n=0;n<28;n++){
+      const c=add('fx-coin');c.style.left=Math.random()*95+'vw';
+      c.animate([{transform:'none'},{transform:`translateY(${innerHeight+60}px) rotateY(${720+Math.random()*720}deg)`}],
+        {duration:1200+Math.random()*900,delay:Math.random()*500,easing:'cubic-bezier(.4,0,.9,.6)',fill:'backwards'}).onfinish=()=>c.remove();
+    }
+  };
 })();
 </script>
 </body>
