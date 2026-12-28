@@ -1,0 +1,57 @@
+name: Build iOS IPA (No PC)
+
+on:
+  workflow_dispatch: # Cho phép bấm nút chạy thủ công trên điện thoại
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+
+    steps:
+      - name: 1. Tải code từ GitHub
+        uses: actions/checkout@v4
+
+      - name: 2. Cài Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 3. Gom file web vào thư mục www
+        run: |
+          mkdir -p www
+          cp index.html www/
+          if [ -f icon.png ]; then cp icon.png www/; fi
+
+      - name: 4. Tạo dự án iOS tự động bằng Capacitor
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          npx cap init "Chi tiêu DangTrinh" "com.dangtrinh.chitieu" --web-dir=www
+          npx cap add ios
+          npx cap sync ios
+
+      - name: 5. Build file .app bằng Xcode (Không ký)
+        run: |
+          cd ios/App
+          xcodebuild -project App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            clean build
+
+      - name: 6. Đóng gói thành file .ipa
+        run: |
+          mkdir -p Payload
+          cp -r ios/App/build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r ChiTieu-DangTrinh.ipa Payload
+          rm -rf Payload
+
+      - name: 7. Xuất file .ipa để tải về
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChiTieu-DangTrinh-iOS
+          path: ChiTieu-DangTrinh.ipa
