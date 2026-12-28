@@ -16,19 +16,26 @@ jobs:
         with:
           node-version: 20
 
-      - name: 3. Gom file web vào thư mục www
+      - name: 3. Gom file web và chuẩn bị assets icon
         run: |
-          mkdir -p www
+          mkdir -p www assets
           cp index.html www/
-          if [ -f icon.png ]; then cp icon.png www/; fi
+          if [ -f icon.png ]; then
+            cp icon.png www/
+            cp icon.png assets/icon-only.png
+            cp icon.png assets/icon-foreground.png
+            cp icon.png assets/icon-background.png
+          fi
 
-      - name: 4. Tạo dự án iOS tự động bằng Capacitor v6
+      - name: 4. Tạo dự án iOS tự động bằng Capacitor v6 + Gắn App Icon
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/ios@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/ios@6 @capacitor/assets
           npx cap init "QuanLyChiTieu" "com.dangtrinh.chitieupwa" --web-dir www
           npx cap add ios
-          # Ép iOS tối thiểu lên 14.0 để tương thích hoàn toàn với CocoaPods
+          if [ -f assets/icon-only.png ]; then
+            npx capacitor-assets generate --ios
+          fi
           sed -i '' "s/platform :ios, '.*'/platform :ios, '14.0'/g" ios/App/Podfile
           npx cap sync ios
 
@@ -44,7 +51,7 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_IDENTITY="" \
             clean build
 
       - name: 6. Đóng gói thành file .ipa
