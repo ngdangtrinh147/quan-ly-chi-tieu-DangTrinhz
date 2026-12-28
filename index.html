@@ -144,10 +144,6 @@ html #app>div.fixed.bottom-0{background:color-mix(in srgb,var(--bg) 90%,#7c5cff)
 html #app #quick-save-btn{background:linear-gradient(135deg,#6440d8,#b3338f);color:#fff}
 html #app #modal-overlay>div{background:color-mix(in srgb,var(--bg) 92%,#7c5cff)}
 </style>
-<style>
-@media (orientation:portrait){html.ios-app #app>header{padding-top:calc(max(env(safe-area-inset-top, 0px), 47px) + .5rem)}}
-</style>
-<script>if (window.navigator.standalone) document.documentElement.classList.add('ios-app');</script>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen">
 
@@ -2037,7 +2033,7 @@ try{if(!localStorage.getItem('galaxy-theme')){state.theme='dark';applyTheme('dar
 @keyframes sfx-fly{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.2)}}
 @media (prefers-reduced-motion:reduce){#save-fx i{display:none}}
 </style>
-<script id="save-fx-script">
+<script id="save-fx">
 window.showSaveFx=(type,amount)=>{
   document.getElementById('save-fx')?.remove();
   const box=document.createElement('div');
