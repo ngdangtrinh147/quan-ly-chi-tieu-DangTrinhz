@@ -899,6 +899,20 @@ html body,html.dark body,html #app,html #app :is(button,input,select,textarea,ou
         debts.push(...found);
         return ' ';
       }).replace(/\s{2,}/g, ' ').trim();
+      // Viết thẳng không cần ngoặc: "Minh nợ 7tr" = Minh nợ mình · "nợ Minh 7tr" = mình nợ Minh
+      if (!debts.length) {
+        const t = text.normalize('NFC');
+        const money = '(\\d[\\d.,]*\\s*(?:triệu|tr|củ|nghìn|ngàn|k|xị|lít|đồng|đ|vnđ)?\\d*)(?=\\s|$)';
+        const me = '(?:mình|tôi|tui|tớ)';
+        const mine = t.match(new RegExp(`^(?:${me}\\s+)?(?:còn\\s+|đang\\s+)?nợ\\s+(\\D+?)\\s+${money}`, 'i'));
+        const theirs = !mine && t.match(new RegExp(`^(\\D+?)\\s+(?:còn\\s+|đang\\s+)?nợ\\s+(?:${me}\\s+)?${money}`, 'i'));
+        const m = mine || theirs;
+        const name = m ? m[1].trim() : '';
+        const info = m && parseVietnameseAmount(m[2]);
+        if (info?.amount > 0 && !/(^|\s)(trả|đòi|thu|mình|tôi|tui|tớ)(\s|$)/i.test(name)) {
+          debts.push({ person: name.charAt(0).toUpperCase() + name.slice(1), amount: info.amount, dir: mine ? 'iOwe' : 'owesMe' });
+        }
+      }
       return { text, debts };
     }
 
@@ -1447,7 +1461,7 @@ html body,html.dark body,html #app,html #app :is(button,input,select,textarea,ou
               <span class="whitespace-nowrap tabular-nums"><span aria-hidden="true" class="mr-1.5 opacity-50">•</span>${vnDate(tx.date)}</span>
               ${person ? `<span class="whitespace-nowrap"><span aria-hidden="true" class="mr-1.5 opacity-50">•</span>${person}</span>` : ''}
             </div>
-            ${(tx.debts || []).map(d => `<p class="mt-1 text-[11px] font-semibold ${d.dir === 'owesMe' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${esc(debtLabel(d))}${isPaid(d) ? ' (đã xong)' : ''}</p>`).join('')}
+            ${Object.values((tx.debts || []).reduce((m, d) => { const k = d.dir + d.person; (m[k] ||= { ...d, amount: 0 }).amount += d.amount; return m; }, {})).map(d => `<p class="mt-1 text-[11px] font-semibold ${d.dir === 'owesMe' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${esc(debtLabel(d))}${isPaid(d) ? ' (đã xong)' : ''}</p>`).join('')}
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <p class="text-sm font-extrabold ${meta.amountClass}">${isOut(tx) ? '-' : meta.sign}${formatVND(tx.amount)}</p>
@@ -1854,48 +1868,242 @@ html body,html.dark body,html #app,html #app :is(button,input,select,textarea,ou
       });
     }
 
+    // Dùng để đánh dấu quá hạn cho các kỳ trả góp đã lưu trước đó
+    function addMonths(n) {
+      const t = new Date();
+      const last = new Date(t.getFullYear(), t.getMonth() + n + 1, 0).getDate();
+      const d = new Date(t.getFullYear(), t.getMonth() + n, Math.min(t.getDate(), last));
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
     // Khoản nợ đã trả khi giao dịch thu/trả nợ còn tồn tại (xóa nó là nợ mở lại)
     function isPaid(d) {
       return !!d.paidTxId && state.transactions.some(t => t.id === d.paidTxId);
     }
 
     function renderDebts() {
-      const open = state.transactions.flatMap(tx => (tx.debts || []).map((d, i) => ({ tx, d, i }))).filter(x => !isPaid(x.d));
-      const column = (dir, title, color) => {
-        const items = open.filter(x => x.d.dir === dir);
-        const people = {};
-        items.forEach(x => (people[x.d.person.toLowerCase()] ||= []).push(x));
-        const body = Object.values(people).map(list => `
-          <div class="mt-2">
-            <div class="flex justify-between text-xs font-bold text-slate-800 dark:text-slate-200"><span>${esc(list[0].d.person)}</span><span class="${color}">${formatVND(list.reduce((s, x) => s + x.d.amount, 0))}</span></div>
-            ${list.map(x => `
-              <div class="flex items-center justify-between gap-2 mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                <span class="min-w-0 truncate">${esc(x.tx.note)}, ${vnDate(x.tx.date)}: ${formatVND(x.d.amount)}</span>
-                <button type="button" data-tx="${x.tx.id}" data-i="${x.i}" class="settle-btn shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold">${dir === 'owesMe' ? 'Đã nhận' : 'Đã gửi'}</button>
-              </div>`).join('')}
-            ${dir === 'owesMe' && list.length > 1 ? `<button type="button" data-who="${esc(list[0].d.person.toLowerCase())}" class="collect-btn w-full mt-2 py-2 rounded-lg border border-emerald-500/40 ${color} text-xs font-semibold">Nhận hết của ${esc(list[0].d.person)}</button>` : ''}
-          </div>`).join('') || '<p class="mt-1 text-xs text-slate-400">Không có khoản nào.</p>';
-        return `<div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-          <div class="flex justify-between text-sm font-bold text-slate-900 dark:text-white"><span>${title}</span><span class="${color}">${formatVND(items.reduce((s, x) => s + x.d.amount, 0))}</span></div>${body}${dir === 'owesMe' && items.length > 1 ? `<button type="button" data-who="" class="collect-btn w-full mt-3 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold">Nhận tất cả (${items.length} khoản)</button>` : ''}</div>`;
+      const open = state.transactions.flatMap(tx => (tx.debts || []).map((d, i) => ({ tx, d, i }))).filter(x => !isPaid(x.d))
+        .sort((a, b) => (a.d.due || '').localeCompare(b.d.due || ''));
+      const green = 'text-emerald-600 dark:text-emerald-400';
+      const sum = list => list.reduce((s, x) => s + x.d.amount, 0);
+      const row = x => `
+        <div class="flex items-center justify-between gap-2 mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <span class="min-w-0">${x.d.n ? `<b>Trả lâu dài, kỳ ${x.d.k}/${x.d.n}</b>, hạn ${x.d.due.split('-').reverse().join('/')}${x.d.due < addMonths(0) ? ' <b class="text-rose-500">(quá hạn)</b>' : ''}<br>` : ''}${esc(x.tx.note)}, ${vnDate(x.tx.date)}: <b class="${x.d.dir === 'owesMe' ? green : 'text-rose-500'}">${formatVND(x.d.amount)}</b>${x.d.orig ? `<br>Đã gửi ${formatVND(x.d.orig - x.d.amount)} trên ${formatVND(x.d.orig)}` : ''}</span>
+          ${(x.d.orig || x.d.amount) > 2000000 ? `<button type="button" data-tx="${x.tx.id}" data-i="${x.i}" class="part-btn shrink-0 ml-auto px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold">Đã gửi…</button>` : ''}
+          <button type="button" data-tx="${x.tx.id}" data-i="${x.i}" class="settle-btn shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold">${x.d.dir === 'owesMe' ? 'Đã nhận' : 'Đã gửi'}</button>
+        </div>`;
+      // Khoản không quá 2 triệu của cùng một người: trả 1 thể
+      const isSmall = x => !x.d.merged && (x.d.orig || x.d.amount) <= 2000000;
+      const together = (list, key) => {
+        const small = list.filter(isSmall);
+        if (small.length < 2) return '';
+        const dir = small[0].d.dir;
+        return `<button type="button" data-who="${esc(key)}" data-dir="${dir}" class="small-btn w-full mt-2 py-2.5 rounded-lg ${dir === 'owesMe' ? 'bg-emerald-600' : 'bg-rose-600'} text-white text-xs font-bold">${dir === 'owesMe' ? 'Nhận' : 'Gửi'} 1 thể ${small.length} khoản nhỏ: ${formatVND(sum(small))}</button>`;
       };
+      // Đặc quyền: người có nợ lớn được gộp các khoản nhỏ vào
+      const mergeBtn = (list, key) => {
+        const small = list.filter(isSmall);
+        if (!small.length || small.length === list.length) return '';
+        return `<button type="button" data-who="${esc(key)}" data-dir="${small[0].d.dir}" class="merge-btn w-full mt-2 py-2.5 rounded-lg border border-indigo-400/60 text-indigo-600 dark:text-indigo-300 text-xs font-bold">Gộp ${small.length} khoản nhỏ vào nợ lớn: +${formatVND(sum(small))}</button>`;
+      };
+      const merged = (items, key) => `
+        <div class="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <div class="flex items-center justify-between gap-2">
+            <span>Nợ đã gộp: <b class="text-xs text-slate-900 dark:text-white">${formatVND(sum(items))}</b></span>
+            <button type="button" data-who="${esc(key)}" data-dir="${items[0].d.dir}" class="group-btn shrink-0 px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold">Đã gửi…</button>
+          </div>
+          ${items.map(x => `<div class="mt-1">${esc(x.tx.note)}, ${vnDate(x.tx.date)}: ${formatVND(x.d.amount)}</div>`).join('')}
+        </div>`;
+      // Mỗi người một ô; trong ô: khoản trên 2 triệu nằm trên, từ 2 triệu trở xuống nằm dưới
+      const lanes = (list, key) => [list.filter(x => !isSmall(x)), list.filter(isSmall)]
+        .filter(items => items.length)
+        .map(items => `<div class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700">
+          ${items.some(x => x.d.merged) ? merged(items, key) : items.map(row).join('')}
+        </div>`).join('');
+      const people = {};
+      open.forEach(x => (people[x.d.person.toLowerCase()] ||= []).push(x));
+      const cards = Object.entries(people).map(([key, list]) => {
+        const owes = list.filter(x => x.d.dir === 'owesMe');
+        const mine = list.filter(x => x.d.dir === 'iOwe');
+        return `<div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+          <div class="text-base font-bold text-slate-900 dark:text-white">${esc(list[0].d.person)}</div>
+          ${owes.length ? `<div class="flex justify-between mt-1 text-xs font-bold ${green}"><span>Nợ mình</span><span>${formatVND(sum(owes))}</span></div>${lanes(owes, key)}${together(owes, key)}${mergeBtn(owes, key)}` : ''}
+          ${mine.length ? `<div class="flex justify-between mt-3 text-xs font-bold text-rose-500"><span>Mình cần gửi</span><span>${formatVND(sum(mine))}</span></div>${lanes(mine, key)}${together(mine, key)}${mergeBtn(mine, key)}${mine.length > 1 && !mine.every(isSmall) ? `<button type="button" data-who="${esc(key)}" data-dir="iOwe" class="collect-btn w-full mt-2 py-2.5 rounded-lg border border-rose-500/40 text-rose-500 text-xs font-semibold">Gửi hết cho ${esc(list[0].d.person)}: ${formatVND(sum(mine))}</button>` : ''}` : ''}
+          ${owes.length > 1 && !owes.every(isSmall) ? `<button type="button" data-who="${esc(key)}" class="collect-btn w-full mt-2 py-2.5 rounded-lg border border-emerald-500/40 ${green} text-xs font-semibold">Nhận hết của ${esc(list[0].d.person)}: ${formatVND(sum(owes))}</button>` : ''}
+        </div>`;
+      }).join('');
+      const owesAll = open.filter(x => x.d.dir === 'owesMe');
       const box = document.getElementById('debt-box');
-      box.innerHTML = column('owesMe', 'Chờ nhận lại', 'text-emerald-600 dark:text-emerald-400') + column('iOwe', 'Mình cần gửi', 'text-rose-500');
-      box.querySelectorAll('.collect-btn').forEach(btn => btn.addEventListener('click', () => confirmCollect(btn.dataset.who)));
+      box.innerHTML = `<div class="flex justify-between text-xs font-bold px-1"><span class="${green}">Chờ nhận lại: ${formatVND(sum(owesAll))}</span><span class="text-rose-500">Cần gửi: ${formatVND(sum(open) - sum(owesAll))}</span></div>`
+        + (cards || '<p class="text-xs text-slate-400 px-1">Không có khoản nào.</p>')
+        + (open.length - owesAll.length > 1 ? `<button type="button" data-who="" data-dir="iOwe" class="collect-btn w-full py-3 rounded-xl bg-rose-600 text-white text-sm font-bold">Gửi tất cả (${open.length - owesAll.length} khoản)</button>` : '')
+        + (owesAll.length > 1 ? `<button type="button" data-who="" class="collect-btn w-full py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold">Nhận tất cả (${owesAll.length} khoản)</button>` : '');
+      box.querySelectorAll('.collect-btn').forEach(btn => btn.addEventListener('click', () => confirmCollect(btn.dataset.who, btn.dataset.dir)));
+      box.querySelectorAll('.merge-btn').forEach(btn => btn.addEventListener('click', () => mergeDebts(btn.dataset.who, btn.dataset.dir)));
+      box.querySelectorAll('.group-btn').forEach(btn => btn.addEventListener('click', () => askPartialGroup(btn.dataset.who, btn.dataset.dir)));
+      box.querySelectorAll('.small-btn').forEach(btn => btn.addEventListener('click', () => confirmSmall(btn.dataset.who, btn.dataset.dir)));
+      box.querySelectorAll('.part-btn').forEach(btn => btn.addEventListener('click', () => askPartial(btn.dataset.tx, +btn.dataset.i)));
       box.querySelectorAll('.settle-btn').forEach(btn => btn.addEventListener('click', () => settleDebt(btn.dataset.tx, +btn.dataset.i)));
     }
 
-    // who = '' là thu của tất cả mọi người
-    function confirmCollect(who) {
+    // Gửi một phần: tách số đã gửi ra khỏi khoản nợ, phần còn lại vẫn mở
+    function askPartial(txId, i) {
+      const src = state.transactions.find(t => t.id === txId);
+      const d = src?.debts?.[i];
+      if (!d || isPaid(d)) return;
+      SoundFX.tap();
+      openModal(d.dir === 'owesMe' ? `${d.person} đã gửi bao nhiêu?` : `Bạn đã gửi ${d.person} bao nhiêu?`, `
+        <p class="text-sm">Còn nợ <b>${formatVND(d.amount)}</b></p>
+        <input id="part-amount" inputmode="text" placeholder="Vd 500k, 2tr" class="w-full mt-3 px-3 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-base" />
+        <p id="part-error" class="hidden mt-2 text-xs text-rose-500"></p>
+        <button type="button" id="part-ok" class="w-full mt-3 py-3 rounded-xl bg-indigo-600 text-white text-sm font-bold">Trừ vào nợ</button>
+      `);
+      document.getElementById('part-ok').addEventListener('click', () => {
+        const paid = parseVietnameseAmount(document.getElementById('part-amount').value)?.amount;
+        if (!paid || paid > d.amount) {
+          const err = document.getElementById('part-error');
+          err.textContent = paid ? `Số tiền lớn hơn số còn nợ ${formatVND(d.amount)}` : 'Nhập số tiền, vd 500k hoặc 2tr';
+          err.classList.remove('hidden');
+          return;
+        }
+        closeModal();
+        if (paid === d.amount) return settleDebt(txId, i);
+        const before = src.debts.map(x => ({ ...x }));
+        d.orig = d.orig || d.amount;
+        d.amount -= paid;
+        src.debts.push({ person: d.person, dir: d.dir, amount: paid });
+        const undo = settleDebt(txId, src.debts.length - 1, true);
+        saveState();
+        renderAll();
+        SoundFX.save(d.dir === 'owesMe' ? 'income' : 'transfer');
+        showToast(`Đã trừ ${formatVND(paid)}, còn ${formatVND(d.amount)}`, () => {
+          undo();
+          src.debts = before;
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function confirmSmall(who, dir) {
       const list = state.transactions.flatMap(tx => (tx.debts || []).map((d, i) => ({ id: tx.id, d, i })))
-        .filter(x => x.d.dir === 'owesMe' && !isPaid(x.d) && (!who || x.d.person.toLowerCase() === who));
+        .filter(x => x.d.dir === dir && !isPaid(x.d) && !x.d.merged && (x.d.orig || x.d.amount) <= 2000000 && x.d.person.toLowerCase() === who);
+      if (!list.length) return;
+      const total = list.reduce((s, x) => s + x.d.amount, 0);
+      const mine = dir === 'owesMe';
+      SoundFX.tap();
+      openModal(mine ? `Nhận 1 thể của ${list[0].d.person}?` : `Gửi 1 thể cho ${list[0].d.person}?`, `
+        <p class="text-sm">${list.length} khoản, tổng <b>${formatVND(total)}</b></p>
+        <div class="flex gap-2 mt-3">
+          <button type="button" id="small-cancel" class="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">Hủy</button>
+          <button type="button" id="small-ok" class="flex-1 py-3 rounded-xl ${mine ? 'bg-emerald-600' : 'bg-rose-600'} text-white text-sm font-bold">${mine ? 'Đã nhận đủ' : 'Đã gửi đủ'}</button>
+        </div>
+      `);
+      document.getElementById('small-cancel').addEventListener('click', closeModal);
+      document.getElementById('small-ok').addEventListener('click', () => {
+        closeModal();
+        const undos = list.map(x => settleDebt(x.id, x.i, true)).filter(Boolean);
+        saveState();
+        renderAll();
+        SoundFX.save(mine ? 'income' : 'transfer');
+        showToast(`${mine ? 'Đã nhận' : 'Đã gửi'} ${formatVND(total)}`, () => {
+          undos.forEach(u => u());
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    const openDebtsOf = (who, dir) => state.transactions.flatMap(tx => (tx.debts || []).map((d, i) => ({ id: tx.id, tx, d, i })))
+      .filter(x => x.d.dir === dir && !isPaid(x.d) && x.d.person.toLowerCase() === who);
+
+    // Gộp: chỉ đánh dấu, mỗi khoản vẫn gắn với giao dịch gốc
+    function mergeDebts(who, dir) {
+      const added = openDebtsOf(who, dir).filter(x => !x.d.merged);
+      added.forEach(x => x.d.merged = true);
+      saveState();
+      renderAll();
+      SoundFX.tap();
+      showToast('Đã gộp vào nợ lớn', () => {
+        added.forEach(x => delete x.d.merged);
+        saveState();
+        renderAll();
+      });
+    }
+
+    // Trả trên tổng đã gộp: trừ lần lượt từ khoản cũ nhất
+    function askPartialGroup(who, dir) {
+      const list = openDebtsOf(who, dir).filter(x => x.d.merged || (x.d.orig || x.d.amount) > 2000000)
+        .sort((a, b) => a.tx.date.localeCompare(b.tx.date));
+      if (!list.length) return;
+      const total = list.reduce((s, x) => s + x.d.amount, 0);
+      const mine = dir === 'owesMe';
+      const name = list[0].d.person;
+      SoundFX.tap();
+      openModal(mine ? `${name} đã gửi bao nhiêu?` : `Bạn đã gửi ${name} bao nhiêu?`, `
+        <p class="text-sm">Còn nợ <b>${formatVND(total)}</b></p>
+        <input id="part-amount" placeholder="Vd 500k, 2tr" class="w-full mt-3 px-3 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-base" />
+        <p id="part-error" class="hidden mt-2 text-xs text-rose-500">Nhập số tiền không quá số còn nợ.</p>
+        <button type="button" id="part-all" class="w-full mt-2 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">Điền đủ ${formatVND(total)}</button>
+        <button type="button" id="part-ok" class="w-full mt-2 py-3 rounded-xl bg-indigo-600 text-white text-sm font-bold">Trừ vào nợ</button>
+      `);
+      const input = document.getElementById('part-amount');
+      document.getElementById('part-all').addEventListener('click', () => input.value = total.toLocaleString('vi-VN'));
+      document.getElementById('part-ok').addEventListener('click', () => {
+        const paid = parseVietnameseAmount(input.value)?.amount;
+        if (!paid || paid > total) {
+          document.getElementById('part-error').classList.remove('hidden');
+          return;
+        }
+        closeModal();
+        let left = paid;
+        const undos = [];
+        for (const x of list) {
+          if (left <= 0) break;
+          const src = x.tx, d = x.d;
+          if (left >= d.amount) {
+            left -= d.amount;
+            undos.push(settleDebt(x.id, x.i, true));
+            continue;
+          }
+          const before = { amount: d.amount, orig: d.orig };
+          const part = { person: d.person, dir: d.dir, amount: left };
+          d.orig = d.orig || d.amount;
+          d.amount -= left;
+          src.debts.push(part);
+          const undo = settleDebt(x.id, src.debts.length - 1, true);
+          undos.push(() => {
+            undo();
+            src.debts.splice(src.debts.indexOf(part), 1);
+            d.amount = before.amount;
+            if (before.orig) d.orig = before.orig; else delete d.orig;
+          });
+          left = 0;
+        }
+        saveState();
+        renderAll();
+        SoundFX.save(mine ? 'income' : 'transfer');
+        showToast(`Đã trừ ${formatVND(paid)}, còn ${formatVND(total - paid)}`, () => {
+          undos.reverse().forEach(u => u());
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    // who = '' là thu của tất cả mọi người
+    function confirmCollect(who, dir = 'owesMe') {
+      const mine = dir === 'owesMe';
+      const list = state.transactions.flatMap(tx => (tx.debts || []).map((d, i) => ({ id: tx.id, d, i })))
+        .filter(x => x.d.dir === dir && !isPaid(x.d) && (!who || x.d.person.toLowerCase() === who));
       if (!list.length) return;
       const total = list.reduce((s, x) => s + x.d.amount, 0);
       SoundFX.tap();
-      openModal(who ? `Nhận hết của ${list[0].d.person}?` : 'Nhận tất cả?', `
+      openModal(who ? (mine ? `Nhận hết của ${list[0].d.person}?` : `Gửi hết cho ${list[0].d.person}?`) : (mine ? 'Nhận tất cả?' : 'Gửi tất cả?'), `
         <p class="text-sm">${list.length} khoản, tổng <b>${formatVND(total)}</b></p>
         <div class="flex gap-2 mt-3">
           <button id="collect-cancel" class="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">Hủy</button>
-          <button id="collect-ok" class="flex-1 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold">Đã nhận đủ</button>
+          <button id="collect-ok" class="flex-1 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold">${mine ? 'Đã nhận đủ' : 'Đã gửi đủ'}</button>
         </div>
       `);
       document.getElementById('collect-cancel').addEventListener('click', closeModal);
@@ -1904,8 +2112,8 @@ html body,html.dark body,html #app,html #app :is(button,input,select,textarea,ou
         const undos = list.map(x => settleDebt(x.id, x.i, true)).filter(Boolean);
         saveState();
         renderAll();
-        SoundFX.save('income');
-        showToast(`Đã nhận ${formatVND(total)}`, () => {
+        SoundFX.save(mine ? 'income' : 'transfer');
+        showToast(`${mine ? 'Đã nhận' : 'Đã gửi'} ${formatVND(total)}`, () => {
           undos.forEach(u => u());
           saveState();
           renderAll();
@@ -2561,6 +2769,12 @@ html body #app nav .nav-btn span{margin:0;font-size:10.5px;line-height:1.2;white
 html body #app nav .nav-btn svg{width:22px;height:22px;box-sizing:content-box;padding:3px 11px;border-radius:999px;transition:background .2s}
 html body #app nav .nav-btn.text-indigo-600 svg{background:linear-gradient(135deg,#6440d8,#b3338f);color:#fff;box-shadow:0 4px 12px -4px rgba(139,92,246,.8)}
 html body #app nav .nav-btn:focus-visible{outline:2px solid #8b6bff;outline-offset:-2px}
+</style>
+<style id="money-fit-style">
+/* Thu / Chi / Dư: chữ nhỏ, tự co theo bề rộng ô, luôn nằm trên 1 dòng */
+div:has(>#month-income),div:has(>#month-expense),div:has(>#month-net){min-width:0;container-type:inline-size}
+html #app #month-income,html #app #month-expense,html #app #month-net{white-space:nowrap;letter-spacing:-.02em;font-size:.72rem;font-size:min(.75rem,10.5cqw)}
+html #app #total-balance{white-space:nowrap;font-size:clamp(1.4rem,7vw,2.1rem)}
 </style>
 </body>
 </html>
