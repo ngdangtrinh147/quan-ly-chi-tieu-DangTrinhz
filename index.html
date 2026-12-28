@@ -205,6 +205,25 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
   @keyframes pro-item{from{opacity:0;translate:-12px 0}}
 }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style id="font-nunito">
+html body,html.dark body,html #app,html #app :is(button,input,select,textarea,output),#save-fx,.fx-drop{font-family:'Nunito','Be Vietnam Pro',system-ui,sans-serif}
+</style>
+<style id="tab-enter">
+@media (prefers-reduced-motion:no-preference){
+  html #app main{overflow-x:clip}
+  html #app #tab-overview:not(.hidden)>*{animation:te-zoom .5s cubic-bezier(.22,1,.36,1) backwards}
+  @keyframes te-zoom{from{opacity:0;scale:.85}}
+  html #app #tab-ledger:not(.hidden)>*{animation:te-left .5s cubic-bezier(.22,1,.36,1) backwards}
+  @keyframes te-left{from{opacity:0;translate:-60px 0}}
+  html #app #tab-debts:not(.hidden)>*{animation:te-right .5s cubic-bezier(.22,1,.36,1) backwards}
+  @keyframes te-right{from{opacity:0;translate:60px 0}}
+  html #app #tab-analytics:not(.hidden)>*{animation:te-up .5s cubic-bezier(.22,1,.36,1) backwards}
+  @keyframes te-up{from{opacity:0;translate:0 60px}}
+  html #app #tab-settings:not(.hidden)>*{animation:te-flip .5s cubic-bezier(.22,1,.36,1) backwards}
+  @keyframes te-flip{from{opacity:0;transform:perspective(700px) rotateX(-35deg)}}
+}
+</style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen">
 
@@ -338,6 +357,12 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
           </div>
           <div id="recent-tx-list" class="space-y-2"></div>
         </div>
+      </div>
+
+      <!-- TAB: CÔNG NỢ -->
+      <div id="tab-debts" class="tab-panel hidden space-y-4">
+        <p class="text-xs text-slate-500 dark:text-slate-400 px-1">Nhập ở ô bên dưới: <b>(Nguyên 23)</b> là Nguyên gửi lại mình, <b>(nợ Nguyên 23)</b> là mình gửi lại Nguyên.</p>
+        <div id="debt-box" class="space-y-3"></div>
       </div>
 
       <!-- TAB 2: SỔ GIAO DỊCH -->
@@ -578,6 +603,8 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
           <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Nạp ngân hàng</button>
           <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Nhận tiền mặt</button>
           <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Nhận tiền tài khoản</button>
+          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Mẹ cho</button>
+          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Ba cho</button>
           <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Chuyển tiền cho Mẹ</button>
           <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Mua đồ ăn và nước uống</button>
           <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Mua quần áo</button>
@@ -588,14 +615,18 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
 
       <!-- Bottom Navigation -->
       <nav class="px-2 pt-1.5">
-        <div class="grid grid-cols-4 gap-1">
+        <div class="grid grid-cols-5 gap-1">
           <button data-tab="overview" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-indigo-600 dark:text-indigo-400 font-semibold transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/></svg>
             <span class="text-[10px] mt-0.5">Tổng quan</span>
           </button>
           <button data-tab="ledger" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 font-medium transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 3h12v18H6a2 2 0 01-2-2V5a2 2 0 012-2zM4 18h14M9 8h5M9 12h5"/></svg>
-            <span class="text-[10px] mt-0.5">Sổ giao dịch</span>
+            <span class="text-[10px] mt-0.5">Giao dịch</span>
+          </button>
+          <button data-tab="debts" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 font-medium transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>
+            <span class="text-[10px] mt-0.5">Ứng tiền</span>
           </button>
           <button data-tab="analytics" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 font-medium transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>
@@ -603,7 +634,7 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
           </button>
           <button data-tab="settings" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 font-medium transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h15a1 1 0 011 1v11a1 1 0 01-1 1H5a2 2 0 01-2-2V6a2 2 0 012-2h11v3M16 13.5h.01"/></svg>
-            <span class="text-[10px] mt-0.5">Ví & Quy tắc</span>
+            <span class="text-[10px] mt-0.5">Ví</span>
           </button>
         </div>
       </nav>
@@ -719,8 +750,8 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
 
     const CATEGORIES = {
       expense: ['Ăn uống', 'Di chuyển', 'Mua sắm', 'Hóa đơn', 'Giải trí', 'Sức khỏe', 'Khác'],
-      income: ['Lương', 'Thưởng', 'Được chuyển', 'Bán hàng', 'Thu nhập khác'],
-      transfer: ['Chuyển ví nội bộ', 'Người thân / Chuyển khoản', 'Cho vay', 'Trả nợ', 'Tạm ứng']
+      income: ['Lương', 'Thưởng', 'Nhận lại', 'Được chuyển', 'Bán hàng', 'Thu nhập khác'],
+      transfer: ['Chuyển ví nội bộ', 'Người thân / Chuyển khoản', 'Cho vay', 'Gửi lại', 'Tạm ứng']
     };
 
     const TYPE_META = {
@@ -775,6 +806,18 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
     let lastUndoAction = null;
     let ledgerTimeFilter = 'all';
 
+    // Đổi cách gọi cho các giao dịch và quy tắc đã lưu trước đây
+    function renameOld(data) {
+      const names = { 'Thu nợ': 'Nhận lại', 'Trả nợ': 'Gửi lại' };
+      [...data.transactions, ...(data.rules || [])].forEach(x => {
+        if (names[x.category]) {
+          x.category = names[x.category];
+          if (x.note) x.note = x.note.replace(' trả nợ: ', ' gửi lại: ').replace(/^Trả nợ /, 'Gửi lại ');
+        }
+      });
+      return data;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -782,7 +825,7 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.transactions) && Array.isArray(parsed.wallets)) {
             if (typeof parsed.soundEnabled !== 'boolean') parsed.soundEnabled = true;
-            return parsed;
+            return renameOld(parsed);
           }
         }
       } catch (e) {
@@ -841,15 +884,39 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
       return best || bare;
     }
 
+    // "(Nguyên 23)" = Nguyên nợ mình · "(nợ Nguyên 23)" hoặc "(Nguyên trả 23)" = mình nợ Nguyên
+    function extractDebts(raw) {
+      const debts = [];
+      const text = raw.replace(/[(（]([^()（）]*)[)）]/g, (whole, inner) => {
+        const found = [];
+        for (const part of inner.split(/;|,(?=\s*\D)/)) {
+          const m = part.trim().normalize('NFC').match(/^(nợ\s+)?(\D+?)\s+(trả\s+)?(\d[\d.,]*\s*[a-zà-ỹ]*\d*)$/i);
+          const info = m && parseVietnameseAmount(m[4]);
+          if (!info || !(info.amount > 0)) return whole; // không phải công nợ: giữ nguyên
+          const name = m[2].trim();
+          found.push({ person: name.charAt(0).toUpperCase() + name.slice(1), amount: info.amount, dir: (m[1] || m[3]) ? 'iOwe' : 'owesMe' });
+        }
+        debts.push(...found);
+        return ' ';
+      }).replace(/\s{2,}/g, ' ').trim();
+      return { text, debts };
+    }
+
+    const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    const sumDebts = (debts, dir) => (debts || []).filter(d => d.dir === dir).reduce((s, d) => s + d.amount, 0);
+    const debtLabel = d => d.dir === 'owesMe' ? `${d.person} ứng trước ${formatVND(d.amount)}` : `Mình gửi lại ${d.person} ${formatVND(d.amount)}`;
+
     function parseVietnameseInput(rawText) {
-      const text = (rawText || '').trim();
+      const { text, debts } = extractDebts((rawText || '').trim());
       const lower = text.toLowerCase();
       const today = new Date().toISOString().slice(0, 10);
 
       if (!text) return null;
 
       const amountInfo = parseVietnameseAmount(text);
-      const amount = amountInfo ? amountInfo.amount : 0;
+      const total = amountInfo ? amountInfo.amount : sumDebts(debts, 'owesMe');
+      // Phần người khác trả giùm chưa ra khỏi ví mình
+      const amount = Math.max(0, total - sumDebts(debts, 'iOwe'));
 
       let type = 'expense';
       let category = 'Khác';
@@ -868,7 +935,27 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
         }
       }
 
-      if (!matchedRule) {
+      // "Minh trả nợ 23k" = người khác trả cho mình (tiền vào). "Trả nợ Minh", "mình trả nợ" = mình trả (tiền ra).
+      const payer = text.normalize('NFC').match(/^(.+?)\s+(?:đã\s+)?(?:trả|gửi\s+lại)\s+(?:(?:nợ|tiền|lại)(?=\s|$)|(?=\d))/i);
+      const payerName = payer ? payer[1].trim() : '';
+      const paidToMe = !!payerName && !/(^|\s)(mình|tôi|tui|em|anh|chị|tớ)$/.test(payerName.toLowerCase())
+        && !/^(mình|tôi|tui|tớ|đi|cho|nhờ)(\s|$)/i.test(payerName) && !/\d/.test(payerName) && payerName !== 'minh'
+        && /^\p{Lu}|^(mẹ|bố|ba|má|bạn)(\s|$)/u.test(payerName) && !/^(mua|ăn|uống|chuyển|đóng)(\s|$)/i.test(payerName);
+
+      // "Mẹ cho 200" = được cho tiền (khác với "cho Mẹ" là tiền ra)
+      const gift = text.normalize('NFC').match(/^(mẹ|ba)\s+cho(?!\s+(?:vay|mượn))(?=\s|$)/i);
+
+      if (gift) {
+        type = 'income';
+        category = 'Được chuyển';
+        person = gift[1].charAt(0).toUpperCase() + gift[1].slice(1).toLowerCase();
+        matchedRule = null;
+      } else if (paidToMe) {
+        type = 'income';
+        category = 'Nhận lại';
+        person = payerName.charAt(0).toUpperCase() + payerName.slice(1);
+        matchedRule = null;
+      } else if (!matchedRule) {
         if (/nạp tiền|nộp tiền|rút tiền|chuyển ví|chuyển qua|nạp vào ngân hàng|nạp ngân hàng|rút về/i.test(lower)) {
           type = 'transfer';
           category = 'Chuyển ví nội bộ';
@@ -888,10 +975,10 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
           else if (/được chuyển|tài khoản/i.test(lower)) category = 'Được chuyển';
           else if (/bán/i.test(lower)) category = 'Bán hàng';
           else category = 'Thu nhập khác';
-        } else if (/chuyển tiền|chuyển khoản|ck\b|cho vay|trả nợ|tạm ứng|mượn/i.test(lower)) {
+        } else if (/chuyển tiền|chuyển khoản|ck\b|cho vay|trả nợ|gửi lại|tạm ứng|mượn/i.test(lower)) {
           type = 'transfer';
           if (/cho vay|mượn/i.test(lower)) category = 'Cho vay';
-          else if (/trả nợ/i.test(lower)) category = 'Trả nợ';
+          else if (/trả nợ|gửi lại/i.test(lower)) category = 'Gửi lại';
           else if (/tạm ứng/i.test(lower)) category = 'Tạm ứng';
           else category = 'Người thân / Chuyển khoản';
         } else if (/tiền điện|điện nước|tiền nước|wifi|internet/i.test(lower)) {
@@ -931,10 +1018,11 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
       }
 
       return {
-        hasAmount: amount > 0,
+        hasAmount: amount > 0 || debts.length > 0,
         amount,
-        type,
-        category,
+        debts,
+        type: debts.length ? 'expense' : type,
+        category: debts.length && !CATEGORIES.expense.includes(category) ? 'Khác' : category,
         person,
         note,
         walletId,
@@ -950,6 +1038,9 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
     function formatVND(num) {
       return (Number(num) || 0).toLocaleString('vi-VN') + ' VNĐ';
     }
+
+    // 2026-12-28 -> 28/12/2026 (dữ liệu lưu vẫn giữ nguyên)
+    const vnDate = iso => String(iso).split('-').reverse().join('/');
 
     function getWalletName(id) {
       return state.wallets.find(w => w.id === id)?.name || 'Ví khác';
@@ -978,7 +1069,8 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
         'Thu nhập khác': '✨',
         'Người thân / Chuyển khoản': '🤝',
         'Cho vay': '📤',
-        'Trả nợ': '📥',
+        'Gửi lại': '📥',
+        'Nhận lại': '💵',
         'Tạm ứng': '⏳',
         'Chuyển ví nội bộ': '🔁',
         'Khác': '📌'
@@ -1089,7 +1181,7 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
       previewCard.classList.remove('hidden');
 
       const meta = TYPE_META[draftTx.type];
-      document.getElementById('preview-note').textContent = draftTx.note;
+      document.getElementById('preview-note').textContent = [draftTx.note, ...(draftTx.debts || []).map(debtLabel)].join(' · ');
       const amtEl = document.getElementById('preview-amount');
       amtEl.textContent = `${isOut(draftTx) ? '-' : meta.sign}${formatVND(draftTx.amount)}`;
       amtEl.className = `text-base font-extrabold tracking-tight ${meta.amountClass}`;
@@ -1110,7 +1202,7 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
       }
 
       document.getElementById('chip-person').textContent = draftTx.person ? `👤 ${draftTx.person}` : '👤 Thêm người';
-      document.getElementById('chip-date').textContent = `📅 ${draftTx.date}`;
+      document.getElementById('chip-date').textContent = `📅 ${vnDate(draftTx.date)}`;
 
       const ruleBadge = document.getElementById('preview-rule-badge');
       if (draftMatchedRule) {
@@ -1165,6 +1257,7 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
         note: draftTx.note,
         date: draftTx.date
       };
+      if (newTx.type === 'expense' && draftTx.debts?.length) newTx.debts = draftTx.debts.map(d => ({ ...d }));
       state.transactions.unshift(newTx);
       saveState();
       renderAll();
@@ -1176,7 +1269,7 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
       previewCard.classList.add('hidden');
       missingWarning.classList.add('hidden');
       draftTx = null;
-
+      smartInput.blur(); // lưu xong: đóng bàn phím, thoát chế độ gõ nhanh
     }
 
     smartInput.addEventListener('input', handleSmartInput);
@@ -1340,26 +1433,21 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
         : tx.type === 'transfer'
           ? 'bg-indigo-100/80 dark:bg-indigo-950/60'
           : 'bg-rose-100/80 dark:bg-rose-950/60';
-      const walletLabel = (tx.type === 'transfer' && tx.toWalletId)
-        ? `${getWalletName(tx.walletId)} → ${getWalletName(tx.toWalletId)}`
-        : getWalletName(tx.walletId);
+      // Chỉ hiện tên người khi tên giao dịch chưa nhắc tới
+      const person = tx.person && !tx.note.toLowerCase().includes(tx.person.toLowerCase()) ? tx.person : '';
       return `
         <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
           <div class="w-10 h-10 rounded-xl ${iconBg} flex items-center justify-center text-lg shrink-0">
             ${catIcon}
           </div>
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5">
-              <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">${tx.note}</p>
-              ${tx.person ? `<span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300">👤 ${tx.person}</span>` : ''}
+            <p class="text-sm font-semibold leading-5 text-slate-900 dark:text-white line-clamp-2">${tx.note}</p>
+            <div class="flex flex-wrap items-center gap-x-1.5 mt-1 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
+              <span class="font-medium">${tx.category}</span>
+              <span class="whitespace-nowrap tabular-nums"><span aria-hidden="true" class="mr-1.5 opacity-50">•</span>${vnDate(tx.date)}</span>
+              ${person ? `<span class="whitespace-nowrap"><span aria-hidden="true" class="mr-1.5 opacity-50">•</span>${person}</span>` : ''}
             </div>
-            <div class="flex items-center gap-2 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-              <span>${tx.category}</span>
-              <span>•</span>
-              <span>${walletLabel}</span>
-              <span>•</span>
-              <span>${tx.date}</span>
-            </div>
+            ${(tx.debts || []).map(d => `<p class="mt-1 text-[11px] font-semibold ${d.dir === 'owesMe' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${esc(debtLabel(d))}${isPaid(d) ? ' (đã xong)' : ''}</p>`).join('')}
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <p class="text-sm font-extrabold ${meta.amountClass}">${isOut(tx) ? '-' : meta.sign}${formatVND(tx.amount)}</p>
@@ -1526,7 +1614,7 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
 
       document.getElementById('ledger-list').innerHTML = Object.keys(grouped).map(date => `
         <div class="space-y-2">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">${date === todayStr ? 'Hôm nay • ' : ''}${date}</p>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">${date === todayStr ? 'Hôm nay • ' : ''}${vnDate(date)}</p>
           ${grouped[date].map(tx => renderTxItem(tx, true)).join('')}
         </div>
       `).join('');
@@ -1766,7 +1854,100 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
       });
     }
 
+    // Khoản nợ đã trả khi giao dịch thu/trả nợ còn tồn tại (xóa nó là nợ mở lại)
+    function isPaid(d) {
+      return !!d.paidTxId && state.transactions.some(t => t.id === d.paidTxId);
+    }
+
+    function renderDebts() {
+      const open = state.transactions.flatMap(tx => (tx.debts || []).map((d, i) => ({ tx, d, i }))).filter(x => !isPaid(x.d));
+      const column = (dir, title, color) => {
+        const items = open.filter(x => x.d.dir === dir);
+        const people = {};
+        items.forEach(x => (people[x.d.person.toLowerCase()] ||= []).push(x));
+        const body = Object.values(people).map(list => `
+          <div class="mt-2">
+            <div class="flex justify-between text-xs font-bold text-slate-800 dark:text-slate-200"><span>${esc(list[0].d.person)}</span><span class="${color}">${formatVND(list.reduce((s, x) => s + x.d.amount, 0))}</span></div>
+            ${list.map(x => `
+              <div class="flex items-center justify-between gap-2 mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                <span class="min-w-0 truncate">${esc(x.tx.note)}, ${vnDate(x.tx.date)}: ${formatVND(x.d.amount)}</span>
+                <button type="button" data-tx="${x.tx.id}" data-i="${x.i}" class="settle-btn shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold">${dir === 'owesMe' ? 'Đã nhận' : 'Đã gửi'}</button>
+              </div>`).join('')}
+            ${dir === 'owesMe' && list.length > 1 ? `<button type="button" data-who="${esc(list[0].d.person.toLowerCase())}" class="collect-btn w-full mt-2 py-2 rounded-lg border border-emerald-500/40 ${color} text-xs font-semibold">Nhận hết của ${esc(list[0].d.person)}</button>` : ''}
+          </div>`).join('') || '<p class="mt-1 text-xs text-slate-400">Không có khoản nào.</p>';
+        return `<div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+          <div class="flex justify-between text-sm font-bold text-slate-900 dark:text-white"><span>${title}</span><span class="${color}">${formatVND(items.reduce((s, x) => s + x.d.amount, 0))}</span></div>${body}${dir === 'owesMe' && items.length > 1 ? `<button type="button" data-who="" class="collect-btn w-full mt-3 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold">Nhận tất cả (${items.length} khoản)</button>` : ''}</div>`;
+      };
+      const box = document.getElementById('debt-box');
+      box.innerHTML = column('owesMe', 'Chờ nhận lại', 'text-emerald-600 dark:text-emerald-400') + column('iOwe', 'Mình cần gửi', 'text-rose-500');
+      box.querySelectorAll('.collect-btn').forEach(btn => btn.addEventListener('click', () => confirmCollect(btn.dataset.who)));
+      box.querySelectorAll('.settle-btn').forEach(btn => btn.addEventListener('click', () => settleDebt(btn.dataset.tx, +btn.dataset.i)));
+    }
+
+    // who = '' là thu của tất cả mọi người
+    function confirmCollect(who) {
+      const list = state.transactions.flatMap(tx => (tx.debts || []).map((d, i) => ({ id: tx.id, d, i })))
+        .filter(x => x.d.dir === 'owesMe' && !isPaid(x.d) && (!who || x.d.person.toLowerCase() === who));
+      if (!list.length) return;
+      const total = list.reduce((s, x) => s + x.d.amount, 0);
+      SoundFX.tap();
+      openModal(who ? `Nhận hết của ${list[0].d.person}?` : 'Nhận tất cả?', `
+        <p class="text-sm">${list.length} khoản, tổng <b>${formatVND(total)}</b></p>
+        <div class="flex gap-2 mt-3">
+          <button id="collect-cancel" class="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">Hủy</button>
+          <button id="collect-ok" class="flex-1 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold">Đã nhận đủ</button>
+        </div>
+      `);
+      document.getElementById('collect-cancel').addEventListener('click', closeModal);
+      document.getElementById('collect-ok').addEventListener('click', () => {
+        closeModal();
+        const undos = list.map(x => settleDebt(x.id, x.i, true)).filter(Boolean);
+        saveState();
+        renderAll();
+        SoundFX.save('income');
+        showToast(`Đã nhận ${formatVND(total)}`, () => {
+          undos.forEach(u => u());
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function settleDebt(txId, i, batch = false) {
+      const src = state.transactions.find(t => t.id === txId);
+      const d = src?.debts?.[i];
+      if (!d || isPaid(d)) return;
+      const mine = d.dir === 'owesMe';
+      const pay = {
+        id: 'tx-' + Date.now() + '-' + txId + '-' + i,
+        type: mine ? 'income' : 'transfer',
+        category: mine ? 'Nhận lại' : 'Gửi lại',
+        amount: d.amount,
+        walletId: state.wallets.some(w => w.id === src.walletId) ? src.walletId : state.wallets[0]?.id,
+        toWalletId: '',
+        person: d.person,
+        note: mine ? `${d.person} gửi lại: ${src.note}` : `Gửi lại ${d.person}: ${src.note}`,
+        date: new Date().toISOString().slice(0, 10)
+      };
+      d.paidTxId = pay.id;
+      state.transactions.unshift(pay);
+      const undo = () => {
+        state.transactions = state.transactions.filter(t => t.id !== pay.id);
+        delete d.paidTxId;
+      };
+      if (batch) return undo; // thu gộp: lưu và báo một lần
+      saveState();
+      renderAll();
+      SoundFX.save(pay.type);
+      showToast(`${mine ? 'Đã nhận' : 'Đã gửi'} ${formatVND(d.amount)}`, () => {
+        undo();
+        saveState();
+        renderAll();
+      });
+    }
+
     function renderAll() {
+      renderDebts();
       renderOverview();
       renderLedger();
       renderAnalytics();
@@ -1891,7 +2072,7 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
     document.getElementById('export-csv-btn').addEventListener('click', () => {
       const header = 'Ngày,Loại,Danh mục,Ví nguồn,Ví nhận,Người liên quan,Số tiền,Ghi chú\n';
       const rows = state.transactions.map(t =>
-        `"${t.date}","${TYPE_META[t.type]?.label || t.type}","${t.category}","${getWalletName(t.walletId)}","${t.toWalletId ? getWalletName(t.toWalletId) : ''}","${t.person || ''}",${t.amount},"${(t.note || '').replace(/"/g, '""')}"`
+        `"${t.date}","${TYPE_META[t.type]?.label || t.type}","${t.category}","${getWalletName(t.walletId)}","${t.toWalletId ? getWalletName(t.toWalletId) : ''}","${t.person || ''}",${t.amount},"${([t.note, ...(t.debts || []).map(debtLabel)].join('; ') || '').replace(/"/g, '""')}"`
       ).join('\n');
       downloadFile('chi-tieu-dangtrinh.csv', '\uFEFF' + header + rows, 'text/csv;charset=utf-8');
       SoundFX.save('transfer');
@@ -1907,7 +2088,7 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
           const parsed = JSON.parse(reader.result);
           if (parsed && Array.isArray(parsed.transactions)) {
             if (typeof parsed.soundEnabled !== 'boolean') parsed.soundEnabled = true;
-            state = parsed;
+            state = renameOld(parsed);
             saveState();
             applySoundUI();
             renderAll();
@@ -1966,6 +2147,12 @@ html #app>header.scrolled{box-shadow:0 10px 24px -16px rgba(76,48,180,.7)}
         { input: 'mua đồ 1tr520', check: r => r.amount === 1520000 },
         { input: 'mua đồ 1,5tr', check: r => r.type === 'expense' && r.amount === 1500000 },
         { input: 'ăn cơm 200', check: r => r.amount === 200000 },
+        { input: 'Ăn cơm 51 ( Nguyên 23 )', check: r => r.amount === 51000 && r.debts[0].amount === 23000 && r.debts[0].dir === 'owesMe' },
+        { input: 'Ăn cơm 51 (nợ Nguyên 23)', check: r => r.amount === 28000 && r.debts[0].dir === 'iOwe' },
+        { input: 'Minh trả nợ 23k', check: r => r.type === 'income' && r.category === 'Nhận lại' && r.person === 'Minh' && r.amount === 23000 },
+        { input: 'Minh trả 23k tiền cơm', check: r => r.type === 'income' && r.person === 'Minh' },
+        { input: 'trả nợ Minh 23k', check: r => r.type === 'transfer' && r.category === 'Gửi lại' },
+        { input: 'mình trả nợ 23k', check: r => r.type === 'transfer' && r.category === 'Gửi lại' },
         { input: 'đi chợ mua rau', check: r => r.hasAmount === false && r.amount === 0 }
       ];
 
@@ -2366,5 +2553,14 @@ window.showSaveFx=()=>{
   },{passive:false});
 })();
 </script>
+<style id="tabbar-v2">
+html body #app nav{padding:6px 10px 2px}
+html body #app nav>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:4px;border-radius:24px;background:rgba(124,92,255,.08);border:1px solid rgba(139,107,255,.18)}
+html body #app nav .nav-btn{min-height:54px;justify-content:center;gap:3px;padding:5px 0;border-radius:20px;background:transparent;box-shadow:none}
+html body #app nav .nav-btn span{margin:0;font-size:10.5px;line-height:1.2;white-space:nowrap}
+html body #app nav .nav-btn svg{width:22px;height:22px;box-sizing:content-box;padding:3px 11px;border-radius:999px;transition:background .2s}
+html body #app nav .nav-btn.text-indigo-600 svg{background:linear-gradient(135deg,#6440d8,#b3338f);color:#fff;box-shadow:0 4px 12px -4px rgba(139,92,246,.8)}
+html body #app nav .nav-btn:focus-visible{outline:2px solid #8b6bff;outline-offset:-2px}
+</style>
 </body>
 </html>
