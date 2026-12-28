@@ -1,7 +1,7 @@
 name: Build iOS IPA (No PC)
 
 on:
-  workflow_dispatch: # Cho phép bấm nút chạy thủ công trên điện thoại
+  workflow_dispatch:
 
 jobs:
   build-ios:
@@ -22,37 +22,39 @@ jobs:
           cp index.html www/
           if [ -f icon.png ]; then cp icon.png www/; fi
 
-      - name: 4. Tạo dự án iOS tự động bằng Capacitor
+      - name: 4. Tạo dự án iOS tự động bằng Capacitor v6
         run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/ios@6
-          npx cap init "Chi tiêu DangTrinh" "com.dangtrinh.chitieu" --web-dir=www
+          npx cap init "QuanLyChiTieu" "com.dangtrinh.chitieupwa" --web-dir www
           npx cap add ios
+          # Ép iOS tối thiểu lên 14.0 để tương thích hoàn toàn với CocoaPods
           sed -i '' "s/platform :ios, '.*'/platform :ios, '14.0'/g" ios/App/Podfile
           npx cap sync ios
 
-      - name: 5. Build file .app bằng Xcode (Không ký)
+      - name: 5. Build file .app bằng Xcode (Dùng workspace, không ký)
         run: |
           cd ios/App
-          xcodebuild -workspace App.xcworkspace \
+          pod install --repo-update
+          xcodebuild \
+            -workspace App.xcworkspace \
             -scheme App \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
             clean build
 
       - name: 6. Đóng gói thành file .ipa
         run: |
           mkdir -p Payload
           cp -r ios/App/build/Build/Products/Release-iphoneos/App.app Payload/
-          zip -r ChiTieu-DangTrinh.ipa Payload
-          rm -rf Payload
+          zip -r QuanLyChiTieu.ipa Payload
 
       - name: 7. Xuất file .ipa để tải về
         uses: actions/upload-artifact@v4
         with:
-          name: ChiTieu-DangTrinh-iOS
-          path: ChiTieu-DangTrinh.ipa
+          name: QuanLyChiTieu-iOS-IPA
+          path: QuanLyChiTieu.ipa
