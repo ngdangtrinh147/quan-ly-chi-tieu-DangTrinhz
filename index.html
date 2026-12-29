@@ -2831,5 +2831,20 @@ html body #app nav>div:has(>.nav-btn:nth-child(3).text-indigo-600)::before{opaci
 html body #app nav>div::before{transition:transform .32s cubic-bezier(.25,.8,.25,1),opacity .2s}
 @media (prefers-reduced-motion:reduce){html body #app nav>div::before{transition:none}}
 </style>
+<style id="tabbar-fix">
+/* Các nút cùng đáy để chữ thẳng hàng */
+html body #app nav .nav-btn{justify-content:flex-end;gap:3px;padding:5px 0 6px;min-height:54px;color:#564d7a}
+html.dark body #app nav .nav-btn{color:#b7afd8}
+html body #app nav .nav-btn.text-indigo-600{color:#5b32c9}
+html.dark body #app nav .nav-btn.text-indigo-600{color:#fff}
+/* Tab đang chọn chỉ còn 1 khung sáng, bỏ nền chồng phía sau icon */
+html body #app nav .nav-btn:not([data-tab="overview"]).text-indigo-600 svg{background:none;color:inherit;box-shadow:none}
+/* Nút Tổng quan nằm phẳng như các tab khác */
+html body #app>div.fixed.bottom-0:not(.typing)>nav{padding-top:6px}
+html body #app nav .nav-btn[data-tab="overview"].text-indigo-600 svg{background:none;box-shadow:none;color:inherit}
+html body #app nav .nav-btn[data-tab="overview"] svg,html.dark body #app nav .nav-btn[data-tab="overview"] svg{width:22px;height:22px;padding:3px 11px;margin:0;border:0;border-radius:999px;background:none;color:inherit;box-shadow:none}
+html body #app nav .nav-btn[data-tab="overview"] span,html.dark body #app nav .nav-btn[data-tab="overview"] span{font-size:10.5px;font-weight:inherit;color:inherit}
+html body #app nav>div:has(>.nav-btn:nth-child(3).text-indigo-600)::before{opacity:1}
+</style>
 </body>
 </html>
