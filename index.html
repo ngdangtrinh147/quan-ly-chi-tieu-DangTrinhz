@@ -212,16 +212,9 @@ html body,html.dark body,html #app,html #app :is(button,input,select,textarea,ou
 <style id="tab-enter">
 @media (prefers-reduced-motion:no-preference){
   html #app main{overflow-x:clip}
-  html #app #tab-overview:not(.hidden)>*{animation:te-zoom .5s cubic-bezier(.22,1,.36,1) backwards}
-  @keyframes te-zoom{from{opacity:0;scale:.85}}
-  html #app #tab-ledger:not(.hidden)>*{animation:te-left .5s cubic-bezier(.22,1,.36,1) backwards}
-  @keyframes te-left{from{opacity:0;translate:-60px 0}}
-  html #app #tab-debts:not(.hidden)>*{animation:te-right .5s cubic-bezier(.22,1,.36,1) backwards}
-  @keyframes te-right{from{opacity:0;translate:60px 0}}
-  html #app #tab-analytics:not(.hidden)>*{animation:te-up .5s cubic-bezier(.22,1,.36,1) backwards}
-  @keyframes te-up{from{opacity:0;translate:0 60px}}
-  html #app #tab-settings:not(.hidden)>*{animation:te-flip .5s cubic-bezier(.22,1,.36,1) backwards}
-  @keyframes te-flip{from{opacity:0;transform:perspective(700px) rotateX(-35deg)}}
+  html #app main .tab-panel:not(.hidden){animation:none}
+  html #app main .tab-panel.tab-panel:not(.hidden)>*{animation:te-soft .28s cubic-bezier(.25,.8,.25,1) backwards;animation-delay:0s!important}
+  @keyframes te-soft{from{opacity:0;translate:0 10px}}
 }
 </style>
 </head>
@@ -452,15 +445,6 @@ html body,html.dark body,html #app,html #app :is(button,input,select,textarea,ou
 
       <!-- TAB 4: VÍ & QUY TẮC -->
       <div id="tab-settings" class="tab-panel hidden space-y-4">
-        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-          <h3 class="text-sm font-bold mb-2">Cỡ giao diện</h3>
-          <div class="flex items-center gap-2">
-            <button type="button" id="scale-down" aria-label="Thu nhỏ giao diện" class="min-w-[48px] py-2 rounded-xl bg-indigo-600 text-white font-bold disabled:opacity-40">A−</button>
-            <output id="scale-value" class="flex-1 text-center text-sm font-bold">100%</output>
-            <button type="button" id="scale-up" aria-label="Phóng to giao diện" class="min-w-[48px] py-2 rounded-xl bg-indigo-600 text-white font-bold disabled:opacity-40">A+</button>
-            <button type="button" id="scale-reset" class="px-3 py-2 text-xs font-semibold">Mặc định</button>
-          </div>
-        </div>
         <!-- Wallets -->
         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
           <div class="flex items-center justify-between mb-3">
@@ -616,10 +600,6 @@ html body,html.dark body,html #app,html #app :is(button,input,select,textarea,ou
       <!-- Bottom Navigation -->
       <nav class="px-2 pt-1.5">
         <div class="grid grid-cols-5 gap-1">
-          <button data-tab="overview" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-indigo-600 dark:text-indigo-400 font-semibold transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/></svg>
-            <span class="text-[10px] mt-0.5">Tổng quan</span>
-          </button>
           <button data-tab="ledger" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 font-medium transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 3h12v18H6a2 2 0 01-2-2V5a2 2 0 012-2zM4 18h14M9 8h5M9 12h5"/></svg>
             <span class="text-[10px] mt-0.5">Giao dịch</span>
@@ -627,6 +607,10 @@ html body,html.dark body,html #app,html #app :is(button,input,select,textarea,ou
           <button data-tab="debts" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 font-medium transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>
             <span class="text-[10px] mt-0.5">Ứng tiền</span>
+          </button>
+          <button data-tab="overview" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-indigo-600 dark:text-indigo-400 font-semibold transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/></svg>
+            <span class="text-[10px] mt-0.5">Tổng quan</span>
           </button>
           <button data-tab="analytics" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 font-medium transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>
@@ -846,26 +830,37 @@ html body,html.dark body,html #app,html #app :is(button,input,select,textarea,ou
     // 2. VIETNAMESE NLP PARSER ENGINE
     // =========================================================
     function parseVietnameseAmount(text) {
-      const regex = /(?<!\w)(\d{1,3}(?:[.,]\d{3})+(?!\d)|\d+(?:[.,]\d+)?)\s*(k|nghìn|ngàn|nghin|ngan|xị|xi|m|tr|triệu|trieu|củ|cu|đ|d|vnd)?(?:(?<=tr|triệu|trieu|củ|cu|m)(?:\s+(?=\d{1,3}\s*$))?(\d{1,3}))?(?!\w)/gi;
+      // Ranh giới theo chữ Unicode: "2 món", "2 dĩa" không bị đọc thành 2 triệu / 2 đồng
+      const regex = /(?<![\p{L}\p{N}_])(\d{1,3}(?:[.,]\d{3})+(?!\d)|\d+(?:[.,]\d+)?)\s*((?:trăm|chục)\s*(?:nghìn|ngàn|k|triệu|tr|củ)|trăm|cành|k|nghìn|ngàn|nghin|ngan|xị|xi|lít|lốp|m|tr|triệu|trieu|củ|cu|tỷ|tỉ|đồng|đ|d|vnđ|vnd)?(?:(?<=tr|triệu|trieu|củ|cu|m)(?:\s+(?=\d{1,3}\s*$))?(\d{1,3}))?(?:(?<=nghìn|ngàn|triệu)\s*đồng)?(\s*(?:rưỡi|rưởi))?(?![\p{L}\p{N}_])/giu;
+      // "1 lít xăng", "thay 2 lốp" là số lượng, không phải tiền
+      const isVolume = /(?<!\p{L})(xăng|dầu|nhớt|sữa|nước|bia|rượu)(?!\p{L})/iu.test(text);
+      const isTyre = /(?<!\p{L})(thay|vá|bơm)(?!\p{L})/iu.test(text);
       let match;
       let best = null;
       let bare = null; // số không ghi đơn vị, vd "200" = 200k
 
       while ((match = regex.exec(text)) !== null) {
         const unit0 = (match[2] || '').toLowerCase();
-        const grouped = /^\d{1,3}([.,]\d{3})+$/.test(match[1]) && ['', 'đ', 'd', 'vnd'].includes(unit0); // 200.000
+        const grouped = /^\d{1,3}([.,]\d{3})+$/.test(match[1]) && ['', 'đ', 'đồng', 'd', 'vnd', 'vnđ'].includes(unit0); // 200.000
         const rawNum = grouped ? match[1].replace(/[.,]/g, '') : match[1].replace(',', '.');
         const num = parseFloat(rawNum);
         if (isNaN(num) || num <= 0) continue;
 
-        const unit = (match[2] || '').toLowerCase();
+        const unit = (match[2] || '').toLowerCase().replace(/\s+/g, '');
+        if (unit === 'cành' && /(?<!\p{L})(hoa|đào|mai)(?!\p{L})/iu.test(text)) continue; // 10 cành hoa
+        if ((unit === 'lít' && isVolume) || (unit === 'lốp' && isTyre)) continue;
         let multiplier = 1;
         let hasUnit = false;
 
-        if (['k', 'nghìn', 'ngàn', 'nghin', 'ngan'].includes(unit)) { multiplier = 1000; hasUnit = true; }
-        else if (['xị', 'xi'].includes(unit)) { multiplier = 100000; hasUnit = true; }
+        if (['k', 'cành', 'nghìn', 'ngàn', 'nghin', 'ngan'].includes(unit)) { multiplier = 1000; hasUnit = true; }
+        else if (['xị', 'xi', 'lít', 'lốp', 'trăm'].includes(unit)) { multiplier = 100000; hasUnit = true; }
         else if (['m', 'tr', 'triệu', 'trieu', 'củ', 'cu'].includes(unit)) { multiplier = 1000000; hasUnit = true; }
-        else if (['đ', 'd', 'vnd'].includes(unit)) { multiplier = 1; hasUnit = true; }
+        else if (['đ', 'đồng', 'd', 'vnd', 'vnđ'].includes(unit)) { multiplier = 1; hasUnit = true; }
+        else if (['tỷ', 'tỉ'].includes(unit)) { multiplier = 1e9; hasUnit = true; }
+        else if (/^(trăm|chục)./.test(unit)) {
+          multiplier = (unit.startsWith('trăm') ? 100 : 10) * (/(triệu|tr|củ)$/.test(unit) ? 1e6 : 1000);
+          hasUnit = true;
+        }
 
         if (!hasUnit && num < 1000) {
           // Bỏ qua số lượng nhỏ (2 cái, 3 người) và ngày tháng (tháng 12, 15/7)
@@ -878,8 +873,13 @@ html body,html.dark body,html #app,html #app :is(button,input,select,textarea,ou
         }
 
         const tail = match[3] ? Number(match[3].padEnd(6, '0')) : 0; // 1tr5, 1tr520
-        const amount = Math.round(num * multiplier) + tail;
+        const half = match[4] && multiplier >= 100000 ? multiplier / 2 : 0; // trăm rưỡi, củ rưỡi
+        const amount = Math.round(num * multiplier) + tail + half;
         best = { amount, matchedText: match[0], index: match.index };
+      }
+      if (!best && !bare) { // "trăm rưỡi", "triệu rưỡi" = một rưỡi
+        const m = text.match(/(?<![\p{L}]|\p{N}\s*)(trăm|triệu|củ)\s+(rưỡi|rưởi)(?!\p{L})/iu);
+        if (m) return { amount: m[1].toLowerCase() === 'trăm' ? 150000 : 1500000, matchedText: m[0], index: m.index };
       }
       return best || bare;
     }
@@ -902,7 +902,7 @@ html body,html.dark body,html #app,html #app :is(button,input,select,textarea,ou
       // Viết thẳng không cần ngoặc: "Minh nợ 7tr" = Minh nợ mình · "nợ Minh 7tr" = mình nợ Minh
       if (!debts.length) {
         const t = text.normalize('NFC');
-        const money = '(\\d[\\d.,]*\\s*(?:triệu|tr|củ|nghìn|ngàn|k|xị|lít|đồng|đ|vnđ)?\\d*)(?=\\s|$)';
+        const money = '(\\d[\\d.,]*\\s*(?:(?:trăm|chục)\\s*(?:nghìn|ngàn|k|triệu|tr|củ)|trăm|triệu|tr|củ|tỷ|tỉ|nghìn|ngàn|k|xị|lít|lốp|đồng|đ|vnđ)?\\d*(?:\\s*rưỡi)?)(?=\\s|$)';
         const me = '(?:mình|tôi|tui|tớ)';
         const mine = t.match(new RegExp(`^(?:${me}\\s+)?(?:còn\\s+|đang\\s+)?nợ\\s+(\\D+?)\\s+${money}`, 'i'));
         const theirs = !mine && t.match(new RegExp(`^(\\D+?)\\s+(?:còn\\s+|đang\\s+)?nợ\\s+(?:${me}\\s+)?${money}`, 'i'));
@@ -920,8 +920,41 @@ html body,html.dark body,html #app,html #app :is(button,input,select,textarea,ou
     const sumDebts = (debts, dir) => (debts || []).filter(d => d.dir === dir).reduce((s, d) => s + d.amount, 0);
     const debtLabel = d => d.dir === 'owesMe' ? `${d.person} ứng trước ${formatVND(d.amount)}` : `Mình gửi lại ${d.person} ${formatVND(d.amount)}`;
 
+    // Từ người Việt hay dùng. Khớp nguyên từ, cụm dài nhất thắng ("nước hoa" thắng "nước")
+    const WORDS = {
+      'Ăn uống': 'ăn|ăn sáng|ăn trưa|ăn tối|ăn khuya|ăn vặt|đi chợ|chợ|cơm|cơm tấm|phở|bún|mì|hủ tiếu|bánh canh|cháo|xôi|bánh|bánh mì|chè|kem|ốc|lẩu|nướng|nhậu|bia|rượu|mồi|trà|trà đá|trà sữa|cafe|cà phê|cf|cafe sữa|bạc xỉu|sinh tố|nước|nước mía|nước ngọt|sữa|trái cây|rau|thịt|cá|trứng|gạo|highlands|phúc long|shopeefood|grabfood|điểm tâm|lót dạ|ăn xế|ăn chiều|ăn ngoài|ăn tiệm|buffet|đồ ăn|thức ăn|quán|bánh xèo|bánh cuốn|bánh tráng|bánh tráng trộn|gỏi cuốn|bò kho|bò né|mì quảng|mì cay|miến|nui|bún bò|bún riêu|bún đậu|cơm gà|cơm chiên|gà rán|pizza|hamburger|xiên que|cá viên chiên|hột vịt lộn|trứng vịt lộn|tàu hủ|tào phớ|sương sáo|rau câu|yaourt|sữa chua|sữa đậu nành|nước dừa|nước suối|nước đá|cà phê sữa đá|cafe đá|đen đá|trà chanh|trà tắc|trà đào|matcha|nước ép|hải sản|tôm|cua|mực|nghêu|sò|thịt heo|thịt bò|thịt gà|đồ nhậu|két bia|thùng bia|nước mắm|dầu ăn|gia vị|đồ khô|hoa quả|mixue|kfc|jollibee|lotteria|katinat|bữa sáng|bữa trưa|bữa tối|ăn cưới đoàn|ăn liên hoan|ăn hàng|ăn tạm|cơm hộp|cơm bụi|cơm văn phòng|cơm chay|đồ chay|cơm sườn|cơm cháy|xôi gà|xôi mặn|bánh bao|bánh giò|bánh chưng|bánh tét|bánh ướt|bánh hỏi|bánh khọt|bánh bột lọc|bánh flan|bánh kem|bánh ngọt|bánh snack|snack|bim bim|kẹo|socola|mứt|ô mai|khô bò|khô gà|khô mực|lạp xưởng|chả lụa|giò chả|nem|nem nướng|phá lấu|súp cua|cháo lòng|lòng heo|bún mắm|bún cá|bún thịt nướng|bún chả|bánh đa cua|cao lầu|phở bò|phở gà|mì tôm|mì gói|mì xào|hủ tíu|hủ tiếu gõ|lẩu thái|nướng ngói|sushi|kimbap|tokbokki|mì trộn|gà nướng|vịt quay|heo quay|thịt quay|sườn nướng|cá kho|canh chua|rau củ|hành tỏi|đậu hũ|đậu phụ|nước tương|đường cát|muối|bột ngọt|hạt nêm|sữa tươi|sữa đặc|sữa bột|phô mai|xúc xích|cà rốt|khoai|bắp|chuối|xoài|cam|ổi|mận|dưa hấu|sầu riêng|mít|nhãn|chôm chôm|thanh long|bưởi|nho|táo|sâm|sữa bắp|rau má|nước sâm|atiso|soda|coca|pepsi|sting|redbull|bò húc|trà xanh|ô long|hồng trà|trà vải|cacao|capuchino|latte|americano|espresso|bia hơi|rượu đế|rượu vang|the coffee house|starbucks|gong cha|tocotoco|phê la|cộng cà phê|trung nguyên|mcdonald|popeyes|texas chicken|pizza hut|dominos|haidilao|king bbq|gogi|kichi kichi|be food|baemin',
+      'Di chuyển': 'xăng|đổ xăng|grab|be|xanh sm|xe|xe ôm|xe bus|xe buýt|xe khách|taxi|gửi xe|giữ xe|đi lại|rửa xe|sửa xe|vá xe|thay nhớt|thay lốp|vé xe|vé máy bay|vé tàu|phà|qua trạm|cầu đường|xăng xe|bơm xe|bơm bánh xe|thay vỏ xe|thay ruột xe|bảo dưỡng xe|bảo trì xe|đăng kiểm|bãi xe|phí đỗ xe|vé gửi xe|xe đò|xe lửa|tàu hỏa|máy bay|đò|cuốc xe|gojek|ahamove|phí ship|tiền ship|sạc xe|thay bình|thay nhông sên dĩa|rửa ô tô|xăng dầu|đổ dầu|ron 95|e5|tiền xăng|xe máy|xe hơi|ô tô|xe đạp|xe điện|xe ôm công nghệ|grabbike|grabcar|be bike|taxi mai linh|vinasun|xe limousine|giường nằm|phương trang|futa|vé xe tết|vé phà|vé cầu|phí cầu đường|phí bot|vetc|epass|thu phí|tiền đò|gửi đồ|chuyển phát|bưu điện|giao hàng tiết kiệm|viettel post|j&t|lalamove|thuê xe|thuê ô tô|bằng lái|thi bằng lái|sửa xe máy|vá lốp|thay lốp xe|thay phanh|thay thắng|thay bugi|thay ắc quy|rửa xe máy|phụ tùng|đồ xe|mũ bảo hiểm|áo mưa|vietjet|vietnam airlines|bamboo airways|hành lý|metro|đường sắt|tàu điện|sạc pin xe|đổi pin',
+      'Mua sắm': 'mua|sắm|áo|quần|giày|dép|váy|đầm|túi xách|balo|nón|mũ|mỹ phẩm|son|nước hoa|dầu gội|sữa tắm|bột giặt|nước giặt|nước rửa chén|siêu thị|tạp hóa|bách hóa xanh|shopee|lazada|tiktok shop|đồ gia dụng|áo thun|áo khoác|quần jean|đồ lót|vớ|thắt lưng|kính mát|đồng hồ|trang sức|son môi|kem chống nắng|sữa rửa mặt|kem đánh răng|bàn chải|giấy vệ sinh|khăn giấy|băng vệ sinh|tã|bỉm|đồ chơi|sách|vở|tập vở|bút|văn phòng phẩm|điện thoại|ốp lưng|sạc dự phòng|tai nghe|laptop|tivi|tủ lạnh|máy giặt|quạt|nồi|chảo|chén|dĩa|mùng|mền|gối|điện máy xanh|thế giới di động|winmart|coopmart|circle k|gs25|guardian|uniqlo|yame|áo sơ mi|áo len|áo dài|quần tây|quần short|quần kaki|đồ bộ|đồ ngủ|đồ bơi|đồ thể thao|giày thể thao|sandal|dép lê|bóp|ví da|khăn|găng tay|nhẫn|dây chuyền|bông tai|lắc tay|phấn|kem nền|kem dưỡng|toner|serum|tẩy trang|mặt nạ|dầu xả|sữa dưỡng thể|lăn khử mùi|dao cạo|bông tẩy trang|tăm bông|nước xả vải|nước lau nhà|nước tẩy|túi rác|giấy ăn|bóng đèn|ổ cắm|dây điện|pin tiểu|chổi|cây lau nhà|thau|xô|ly|cốc|bình nước|bình giữ nhiệt|hộp cơm|bếp gas|bếp từ|nồi cơm điện|lò vi sóng|máy lạnh|điều hòa|máy hút bụi|bàn ghế|giường|tủ|kệ|nệm|rèm|chăn ga|cây cảnh|hoa tươi|quà|quà sinh nhật|đồ cúng|nhang|vàng mã|cáp sạc|củ sạc|chuột máy tính|bàn phím|màn hình|loa|máy ảnh|thẻ nhớ|usb|sim|cường lực|đồ em bé|quần áo trẻ em|bình sữa|thức ăn mèo|thức ăn chó|cát mèo|sendo|tiki|bigc|go mart|lotte mart|aeon|emart|mega market|vinmart|7 eleven|family mart|ministop|con cưng|hasaki|watsons|fpt shop|cellphones|nguyễn kim|decathlon|canifa|routine|coolmate|bitis|ikea',
+      'Hóa đơn': 'tiền điện|điện nước|tiền nước|tiền nhà|tiền trọ|nhà trọ|thuê nhà|wifi|internet|net|tiền mạng|nạp card|nạp thẻ|cước|4g|5g|tiền ga|bình ga|tiền rác|học phí|bảo hiểm|trả góp|tiền mạng internet|tiền wifi|tiền net nhà|tiền điện thoại|nạp điện thoại|tiền phòng|tiền cọc|phí quản lý|phí chung cư|tiền vệ sinh|truyền hình cáp|icloud|google one|phí thường niên|phí sms|đóng phạt|tiền phạt|đóng thuế|tiền học|học thêm|giữ trẻ|trả lãi|đóng lãi|đóng hụi|hóa đơn|tiền internet|tiền cáp|tiền truyền hình|fpt telecom|vnpt|viettel|mobifone|vinaphone|gói data|mua data|đăng ký 4g|tiền thuê|thuê phòng|thuê mặt bằng|phí gửi xe tháng|phí dịch vụ|đổi bình ga|tiền gas|nước sinh hoạt|bảo hiểm y tế|bảo hiểm xe|bảo hiểm nhân thọ|bhyt|bhxh|trả góp điện thoại|trả góp xe|thẻ tín dụng|phí chuyển khoản|lãi vay|đóng họ|công đoàn phí|đoàn phí|lệ phí|công chứng|làm giấy tờ|gia hạn|phí duy trì|chatgpt|claude|canva|capcut|tên miền|hosting',
+      'Giải trí': 'phim|xem phim|game|du lịch|netflix|spotify|youtube|karaoke|hát karaoke|bida|bi-a|net cỏ|đi phượt|concert|vé số|đi chơi|đi phim|rạp phim|cgv|lotte cinema|nạp game|thẻ game|liên quân|free fire|roblox|robux|quán net|bowling|đá banh|đá bóng|thuê sân|cầu lông|bơi|hồ bơi|công viên|sở thú|vé vào cổng|khách sạn|homestay|nhà nghỉ|câu cá|truyện|truyện tranh|coi phim|vé phim|bắp nước|galaxy cinema|bhd|vé concert|liveshow|ca nhạc|bar|pub|beer club|quẩy|cắm trại|picnic|leo núi|lặn biển|tắm biển|resort|tour|đặt phòng|vé tham quan|khu vui chơi|trò chơi|gắp thú|board game|cờ|bi da|chơi game|steam|nạp kim cương|nạp quân huy|pubg|tốc chiến|valorant|genshin|play together|skin game|đá gà xem|tennis|pickleball|yoga chơi|chạy bộ|thể thao|nhạc cụ|đàn|sáo|vẽ|sưu tầm|mô hình|lego|netfilx|vieon|fpt play|tiktok xu|donate',
+      'Sức khỏe': 'thuốc|mua thuốc|bác sĩ|khám|khám bệnh|bệnh viện|viện phí|nha khoa|trám răng|cạo vôi|gym|tập gym|vitamin|truyền nước|thuốc tây|thuốc nam|nhà thuốc|long châu|pharmacity|khám răng|nhổ răng|niềng răng|đo mắt|cắt kính|kính cận|xét nghiệm|siêu âm|chụp x quang|tiêm|tiêm ngừa|chích ngừa|nằm viện|khẩu trang|băng cá nhân|dầu gió|massage|vật lý trị liệu|phòng khám|trạm y tế|đi viện|nhập viện|tạm ứng viện phí|phẫu thuật|mổ|nội soi|thử máu|đo huyết áp|tái khám|toa thuốc|thuốc cảm|thuốc ho|thuốc đau đầu|thuốc dạ dày|thuốc nhỏ mắt|kháng sinh|thực phẩm chức năng|canxi|collagen|sữa ong chúa|yến sào|nhân sâm|cao dán|salonpas|oresol|bông băng|cồn y tế|nước muối sinh lý|nhiệt kế|máy đo đường huyết|trị mụn|da liễu|spa|châm cứu|bấm huyệt|giác hơi|xông hơi|yoga|phòng gym|whey'
+    };
+    const WORD_LIST = Object.entries(WORDS)
+      .flatMap(([category, list]) => list.split('|').map(word => ({
+        category, word, re: new RegExp(`(?<![\\p{L}\\p{N}])${word}(?![\\p{L}\\p{N}])`, 'u')
+      })))
+      .sort((a, b) => b.word.length - a.word.length);
+    // Gõ không dấu ("an sang", "tien dien"): chỉ dùng cụm từ, hoặc từ đơn đủ dài và không trùng nhóm
+    const stripMarks = v => v.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
+    const PLAIN = new Map();
+    for (const w of WORD_LIST) {
+      const key = stripMarks(w.word);
+      // từ đơn không dấu dễ nhầm ("cho" = chợ), nên chỉ nhận danh sách an toàn
+      if (!key.includes(' ') && !/^(com|pho|bun|xoi|cafe|sushi|pizza|xang|grab|taxi|shopee|lazada|wifi|internet|netflix|spotify|karaoke|game|thuoc|gym)$/.test(key)) continue;
+      PLAIN.set(key, PLAIN.has(key) && PLAIN.get(key) !== w.category ? null : w.category);
+    }
+    const PLAIN_LIST = [...PLAIN].filter(([, c]) => c).sort((a, b) => b[0].length - a[0].length);
+    const guessExpense = lower => {
+      if (stripMarks(lower) === lower) { // câu không dấu: xét cụm từ trước ("mua thuoc" không phải "mua")
+        const padded = ` ${lower.replace(/[^a-z0-9&]+/g, ' ')} `;
+        const plain = PLAIN_LIST.find(([key]) => padded.includes(` ${key} `));
+        if (plain) return plain[1];
+      }
+      return WORD_LIST.find(w => w.re.test(lower))?.category;
+    };
+
     function parseVietnameseInput(rawText) {
-      const { text, debts } = extractDebts((rawText || '').trim());
+      const { text, debts } = extractDebts((rawText || '').normalize('NFC').trim());
       const lower = text.toLowerCase();
       const today = new Date().toISOString().slice(0, 10);
 
@@ -956,13 +989,34 @@ html body,html.dark body,html #app,html #app :is(button,input,select,textarea,ou
         && !/^(mình|tôi|tui|tớ|đi|cho|nhờ)(\s|$)/i.test(payerName) && !/\d/.test(payerName) && payerName !== 'minh'
         && /^\p{Lu}|^(mẹ|bố|ba|má|bạn)(\s|$)/u.test(payerName) && !/^(mua|ăn|uống|chuyển|đóng)(\s|$)/i.test(payerName);
 
-      // "Mẹ cho 200" = được cho tiền (khác với "cho Mẹ" là tiền ra)
-      const gift = text.normalize('NFC').match(/^(mẹ|ba)\s+cho(?!\s+(?:vay|mượn))(?=\s|$)/i);
+      // "Mẹ lì xì cho 500", "Sếp thưởng 1tr", "Lan chuyển cho mình 200k" = tiền VÀO.
+      // "Lì xì cho cháu 200", "cho Mẹ 500", "Mẹ lì xì cho Tí 500" không khớp.
+      const me = '(?:mình|tôi|tui|tớ|con|em|cháu)';
+      const verb = '(?:lì\\s*xì|mừng\\s+tuổi|cho|tặng|biếu|thưởng|gửi|chuyển\\s+khoản|chuyển|bắn|bo|ck)';
+      const extra = '(?:\\s+(?:lì\\s*xì|mừng\\s+tuổi|khoản|tiền(?:\\s+(?:chợ|tiêu\\s+vặt|ăn\\s+sáng|tết))?))?';
+      const money = '(?=\\s*$|\\s+(?:\\d|trăm|triệu))';
+      const kin = '(?:mẹ|má|ba|bố|cha|ông|bà|anh|chị|cô|chú|bác|dì|dượng|cậu|mợ|thím|sếp|bạn|vợ|chồng|người\\s+yêu|công\\s+ty|khách)';
+      const byKin = text.match(new RegExp(`^(?:được\\s+)?(${kin}((?:\\s+\\p{L}+){0,2}?))\\s+(?:(?:đã|vừa|mới)\\s+)?${verb}${extra}(?:\\s+cho)?(?:\\s+${me})?${money}`, 'iu'));
+      // Từ đi sau cách xưng hô phải là tên riêng hoặc thứ bậc ("Ba bát phở cho 100" không phải là Ba)
+      const kinOk = byKin && byKin[2].trim().split(/\s+/).filter(Boolean)
+        .every(w => /^\p{Lu}/u.test(w) || /^(nội|ngoại|hai|tư|út|yêu|gái|trai)$/.test(w));
+      // Tên riêng: phải nói rõ người nhận là mình ("Lan cho mình 200")
+      const byName = text.match(new RegExp(`^(\\p{Lu}\\p{L}*)\\s+(?:(?:đã|vừa|mới)\\s+)?${verb}${extra}(?:\\s+cho)?\\s+(?:mình|tôi|tui|tớ)${money}`, 'u'));
+      const gift = kinOk ? byKin
+        : byName && !/^(mua|trả|gửi|chuyển|cho|lì|mình|tôi|tui|tớ|đưa|nhờ)$/i.test(byName[1]) ? byName : null;
 
-      if (gift) {
+      if (/(?<!\p{L})ứng lương(?!\p{L})/u.test(lower)) {
+        type = 'transfer';
+        category = 'Tạm ứng';
+        matchedRule = null;
+      } else if (/^bán(?!\p{L})/u.test(lower)) {
+        type = 'income';
+        category = 'Bán hàng';
+        matchedRule = null;
+      } else if (gift) {
         type = 'income';
         category = 'Được chuyển';
-        person = gift[1].charAt(0).toUpperCase() + gift[1].slice(1).toLowerCase();
+        person = gift[1].charAt(0).toUpperCase() + gift[1].slice(1);
         matchedRule = null;
       } else if (paidToMe) {
         type = 'income';
@@ -982,40 +1036,22 @@ html body,html.dark body,html #app,html #app :is(button,input,select,textarea,ou
             walletId = cashWallet.id;
             toWalletId = bankWallet.id;
           }
-        } else if (/nhận lương|lương|thưởng|được chuyển|thu nhập|bán hàng|lãi|nhận tiền/i.test(lower)) {
+        } else if (!/ứng lương/.test(lower) && /nhận lương|lương|thưởng|được chuyển|thu nhập|bán hàng|lãi|nhận tiền|được cho|được lì xì|được bo|tiền boa|tiền tip|hoa hồng nhận|tiền hoa hồng|hoàn tiền|trúng số|trúng đề|tiền làm thêm|tiền lời|bán được|thu tiền|được trả|được biếu|được tặng|được mừng|tiền thưởng|được hoàn/i.test(lower)) {
           type = 'income';
           if (/lương/i.test(lower)) category = 'Lương';
           else if (/thưởng/i.test(lower)) category = 'Thưởng';
           else if (/được chuyển|tài khoản/i.test(lower)) category = 'Được chuyển';
           else if (/bán/i.test(lower)) category = 'Bán hàng';
           else category = 'Thu nhập khác';
-        } else if (/chuyển tiền|chuyển khoản|ck\b|cho vay|trả nợ|gửi lại|tạm ứng|mượn/i.test(lower)) {
+        } else if (/chuyển tiền|chuyển khoản|bắn tiền|gửi tiền cho|chuyển cho|gửi về cho|cho mượn|banking|(?<!\p{L})ck(?!\p{L})|cho vay|trả nợ|gửi lại|tạm ứng|ứng lương|mượn/iu.test(lower)) {
           type = 'transfer';
           if (/cho vay|mượn/i.test(lower)) category = 'Cho vay';
           else if (/trả nợ|gửi lại/i.test(lower)) category = 'Gửi lại';
-          else if (/tạm ứng/i.test(lower)) category = 'Tạm ứng';
+          else if (/tạm ứng|ứng lương/i.test(lower)) category = 'Tạm ứng';
           else category = 'Người thân / Chuyển khoản';
-        } else if (/tiền điện|điện nước|tiền nước|wifi|internet/i.test(lower)) {
+        } else if (guessExpense(lower)) {
           type = 'expense';
-          category = 'Hóa đơn';
-        } else if (/ăn|cơm|phở|bún|trà sữa|cafe|cà phê|nước|lẩu|nhậu|bánh/i.test(lower)) {
-          type = 'expense';
-          category = 'Ăn uống';
-        } else if (/xăng|grab|xe|taxi|gửi xe|đi lại/i.test(lower)) {
-          type = 'expense';
-          category = 'Di chuyển';
-        } else if (/mua|áo|quần|giày|siêu thị|tạp hóa|shopee|lazada/i.test(lower)) {
-          type = 'expense';
-          category = 'Mua sắm';
-        } else if (/điện|nước|net|wifi|internet|nhà trọ|thuê nhà/i.test(lower)) {
-          type = 'expense';
-          category = 'Hóa đơn';
-        } else if (/phim|game|du lịch|netflix|spotify/i.test(lower)) {
-          type = 'expense';
-          category = 'Giải trí';
-        } else if (/thuốc|bác sĩ|khám|bệnh viện/i.test(lower)) {
-          type = 'expense';
-          category = 'Sức khỏe';
+          category = guessExpense(lower);
         }
       }
 
@@ -2349,6 +2385,8 @@ html body,html.dark body,html #app,html #app :is(button,input,select,textarea,ou
         { input: 'ăn cơm sườn 28k', check: r => r.type === 'expense' && r.category === 'Ăn uống' && r.amount === 28000 },
         { input: 'nạp tiền ngân hàng 500k', check: r => r.type === 'transfer' && r.category === 'Chuyển ví nội bộ' && r.amount === 500000 && Boolean(r.toWalletId) },
         { input: 'chuyển tiền cho Mẹ 500k', check: r => r.type === 'transfer' && r.person === 'Mẹ' && r.amount === 500000 },
+        { input: 'Mẹ lì xì cho 500', check: r => r.type === 'income' && r.amount === 500000 && r.person === 'Mẹ' },
+        { input: 'lì xì cho cháu 200', check: r => r.type !== 'income' && r.amount === 200000 },
         { input: 'nhận lương 8tr', check: r => r.type === 'income' && r.amount === 8000000 },
         { input: 'uống cafe 1.5 xị', check: r => r.type === 'expense' && r.category === 'Ăn uống' && r.amount === 150000 },
         { input: 'mua đồ 1tr5', check: r => r.amount === 1500000 },
@@ -2602,7 +2640,7 @@ window.showSaveFx=()=>{
     card.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1.06)',offset:.7},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'});
     setTimeout(()=>{
       const from=card.getBoundingClientRect();
-      const nav=document.querySelector('.nav-btn');
+      const nav=document.querySelector('.nav-btn[data-tab="overview"]');
       const to=(own?row:visible?list:nav).getBoundingClientRect();
       const dx=to.left+(own?0:(to.width-from.width)/2)-from.left, dy=to.top-from.top;
       const end=`translate(${dx}px,${dy}px) scale(${own?1:.2})`;
@@ -2690,8 +2728,12 @@ window.showSaveFx=()=>{
 })();
 </script>
 <style id="keyboard-dock-css">
-  html #app>div.fixed.bottom-0.typing>nav{display:none}
-  html #app>div.fixed.bottom-0.typing{padding-bottom:0}
+  /* Thu gọn thay vì display:none để thanh tab trượt lên mượt khi thoát gõ */
+  html #app>div.fixed.bottom-0>nav{max-height:var(--navh,120px);overflow:hidden;transition:max-height .32s cubic-bezier(.22,1,.36,1),padding .32s cubic-bezier(.22,1,.36,1),opacity .24s ease,visibility 0s}
+  html #app>div.fixed.bottom-0.typing>nav{max-height:0;padding-top:0;padding-bottom:0;border-top-width:0;border-bottom-width:0;opacity:0;visibility:hidden;transition:none}
+  html #app>div.fixed.bottom-0{transition:padding-bottom .32s cubic-bezier(.22,1,.36,1)}
+  html #app>div.fixed.bottom-0.typing{padding-bottom:0;transition:none}
+  @media (prefers-reduced-motion:reduce){html #app>div.fixed.bottom-0,html #app>div.fixed.bottom-0>nav{transition:none}}
 </style>
 <script id="keyboard-dock-js">
 (()=>{
@@ -2704,37 +2746,22 @@ window.showSaveFx=()=>{
     if(!vv||!dock.classList.contains('typing'))return;
     dock.style.removeProperty('bottom');
     const hidden=section.getBoundingClientRect().bottom-(vv.offsetTop+vv.height);
-    if(hidden>2)dock.style.setProperty('bottom',hidden/(window.uiScale||1)+'px','important');
+    if(hidden>2)dock.style.setProperty('bottom',hidden+'px','important');
   };
   const stop=()=>{timers.forEach(clearTimeout);timers=[];};
   input.addEventListener('focus',()=>{
-    stop();dock.classList.add('typing');
+    stop();
+    const nav=dock.querySelector(':scope>nav');
+    if(nav&&!dock.classList.contains('typing'))nav.style.setProperty('--navh',nav.offsetHeight+'px');
+    dock.classList.add('typing');
     timers=[100,350,700].map(ms=>setTimeout(lift,ms));
   });
   input.addEventListener('blur',()=>{
     stop();
-    timers=[setTimeout(()=>{dock.classList.remove('typing');dock.style.removeProperty('bottom');},250)];
+    dock.style.removeProperty('bottom'); // bỏ phần nâng ngay, tránh nhảy lần hai
+    timers=[setTimeout(()=>dock.classList.remove('typing'),200)];
   });
   if(vv){vv.addEventListener('resize',lift);vv.addEventListener('scroll',lift);}
-})();
-</script>
-<script id="ui-scale-js">
-(()=>{
-  const app=document.getElementById('app'),$=id=>document.getElementById('scale-'+id);
-  const set=v=>{
-    v=Math.min(130,Math.max(80,Math.round(v/10)*10||100));
-    window.uiScale=v/100;
-    app.style.zoom=v===100?'':v/100;
-    app.style.minHeight=v===100?'':(10000/v)+'vh';
-    $('value').textContent=v+'%';
-    $('down').disabled=v<=80;$('up').disabled=v>=130;
-    try{localStorage.setItem('ui-scale',v);}catch(e){}
-  };
-  let saved=100;try{saved=+localStorage.getItem('ui-scale')||100;}catch(e){}
-  set(saved);
-  $('down').onclick=()=>set(window.uiScale*100-10);
-  $('up').onclick=()=>set(window.uiScale*100+10);
-  $('reset').onclick=()=>set(100);
 })();
 </script>
 <style id="screen-lock-css">
@@ -2775,6 +2802,34 @@ html body #app nav .nav-btn:focus-visible{outline:2px solid #8b6bff;outline-offs
 div:has(>#month-income),div:has(>#month-expense),div:has(>#month-net){min-width:0;container-type:inline-size}
 html #app #month-income,html #app #month-expense,html #app #month-net{white-space:nowrap;letter-spacing:-.02em;font-size:.72rem;font-size:min(.75rem,10.5cqw)}
 html #app #total-balance{white-space:nowrap;font-size:clamp(1.4rem,7vw,2.1rem)}
+</style>
+<style id="tabbar-slide">
+html body #app nav>div{position:relative;isolation:isolate}
+html body #app nav>div::before{content:"";position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 16px)/5);border-radius:20px;background:rgba(139,107,255,.18);box-shadow:inset 0 0 0 1px rgba(139,107,255,.45),0 0 16px -4px #8b6bff;transform:translateX(calc(var(--tab,2)*(100% + 2px)));transition:transform .32s cubic-bezier(.25,.8,.25,1);will-change:transform;pointer-events:none}
+html body #app nav>div:has(>.nav-btn:nth-child(1).text-indigo-600){--tab:0}
+html body #app nav>div:has(>.nav-btn:nth-child(2).text-indigo-600){--tab:1}
+html body #app nav>div:has(>.nav-btn:nth-child(3).text-indigo-600){--tab:2}
+html body #app nav>div:has(>.nav-btn:nth-child(4).text-indigo-600){--tab:3}
+html body #app nav>div:has(>.nav-btn:nth-child(5).text-indigo-600){--tab:4}
+html body #app nav .nav-btn{position:relative;z-index:1;-webkit-tap-highlight-color:transparent}
+html body #app nav .nav-btn svg{transition:background .2s,scale .15s}
+html body #app nav .nav-btn:active svg{scale:.86}
+html body #app nav .nav-btn.text-indigo-600 svg{animation:tb-bounce .32s cubic-bezier(.25,.8,.25,1)}
+@keyframes tb-bounce{from{scale:.88}55%{scale:1.05}to{scale:1}}
+@media (prefers-reduced-motion:reduce){html body #app nav>div::before{transition:none}html body #app nav .nav-btn.text-indigo-600 svg{animation:none}}
+</style>
+<style id="tab-center">
+html body #app nav{padding-top:22px}
+html #app>div.fixed.bottom-0.typing>nav{padding-top:0}
+html body #app nav .nav-btn[data-tab="overview"]{overflow:visible}
+html body #app nav .nav-btn[data-tab="overview"] svg{width:28px;height:28px;padding:13px;margin-top:-26px;border-radius:50%;color:#fff;background:linear-gradient(135deg,#7c55f0,#d63f9c);border:3px solid #fff;box-shadow:0 8px 20px -4px rgba(168,85,247,.75);transition:box-shadow .25s,scale .15s}
+.dark html body #app nav .nav-btn[data-tab="overview"] svg{border-color:#1b1440}
+html body #app nav .nav-btn[data-tab="overview"] span{font-size:11px;font-weight:700;color:#7c55f0}
+.dark html body #app nav .nav-btn[data-tab="overview"] span{color:#cbbcff}
+html body #app nav .nav-btn[data-tab="overview"].text-indigo-600 svg{background:linear-gradient(135deg,#7c55f0,#d63f9c);box-shadow:0 0 0 4px rgba(139,107,255,.35),0 10px 24px -4px rgba(214,63,156,.85)}
+html body #app nav>div:has(>.nav-btn:nth-child(3).text-indigo-600)::before{opacity:0}
+html body #app nav>div::before{transition:transform .32s cubic-bezier(.25,.8,.25,1),opacity .2s}
+@media (prefers-reduced-motion:reduce){html body #app nav>div::before{transition:none}}
 </style>
 </body>
 </html>
