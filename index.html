@@ -268,7 +268,7 @@
               <svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M8 12l4 4 4-4M4 20h16"/></svg> Nhập JSON
               <input id="import-json-input" type="file" accept=".json" class="hidden" />
             </label>
-            <button id="export-csv-btn" class="col-span-2 py-2.5 px-3 rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-semibold"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg> Xuất CSV</button>
+            <button id="export-csv-btn" class="col-span-2 py-2.5 px-3 rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-semibold"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg> Xuất Excel (.xlsx)</button>
           </div>
           <button id="reset-all-btn" class="w-full mt-2 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/70 text-rose-600 dark:text-rose-400 text-xs font-bold"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg> Xóa toàn bộ dữ liệu</button>
         </div>
@@ -322,12 +322,12 @@
 
           <!-- Editable Chips -->
           <div class="flex flex-wrap gap-1.5 mb-2">
-            <button type="button" id="chip-type" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1 transition active:scale-95"></button>
-            <button type="button" id="chip-category" class="px-2 py-1 rounded-xl text-[11px] font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 flex items-center gap-1 active:scale-95"></button>
-            <button type="button" id="chip-wallet" class="px-2 py-1 rounded-xl text-[11px] font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 flex items-center gap-1 active:scale-95"></button>
-            <button type="button" id="chip-to-wallet" class="hidden px-2 py-1 rounded-xl text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 flex items-center gap-1 active:scale-95"></button>
-            <button type="button" id="chip-person" class="px-2 py-1 rounded-xl text-[11px] font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 flex items-center gap-1 active:scale-95"></button>
-            <button type="button" id="chip-date" class="px-2 py-1 rounded-xl text-[11px] font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 flex items-center gap-1 active:scale-95"></button>
+            <button type="button" id="chip-type" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1 transition"></button>
+            <button type="button" id="chip-category" class="px-2 py-1 rounded-xl text-[11px] font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 flex items-center gap-1"></button>
+            <button type="button" id="chip-wallet" class="px-2 py-1 rounded-xl text-[11px] font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 flex items-center gap-1"></button>
+            <button type="button" id="chip-to-wallet" class="hidden px-2 py-1 rounded-xl text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 flex items-center gap-1"></button>
+            <button type="button" id="chip-person" class="px-2 py-1 rounded-xl text-[11px] font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 flex items-center gap-1"></button>
+            <button type="button" id="chip-date" class="px-2 py-1 rounded-xl text-[11px] font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 flex items-center gap-1"></button>
           </div>
 
           <div id="preview-rule-badge" class="hidden mb-1.5 text-[10px] font-medium text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
@@ -340,7 +340,7 @@
               <input type="checkbox" id="learn-rule-checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
               <span>Tự học nếu tôi sửa chip</span>
             </label>
-            <button type="button" id="preview-save-btn" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-sm transition">
+            <button type="button" id="preview-save-btn" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
               Lưu ngay (1 chạm)
             </button>
           </div>
@@ -360,7 +360,7 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
           </div>
-          <button id="quick-save-btn" class="shrink-0 px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-sm font-semibold shadow-md shadow-indigo-500/25 transition">
+          <button id="quick-save-btn" class="shrink-0 px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-md shadow-indigo-500/25 transition">
             Lưu
           </button>
         </div>
@@ -1100,7 +1100,7 @@
 
       const chipType = document.getElementById('chip-type');
       chipType.textContent = meta.label;
-      chipType.className = `px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1 transition active:scale-95 ${meta.badgeClass}`;
+      chipType.className = `px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1 transition ${meta.badgeClass}`;
 
       document.getElementById('chip-category').textContent = `📁 ${draftTx.category}`;
       document.getElementById('chip-wallet').textContent = `${draftTx.toWalletId ? '📤 Từ: ' : '👛 '}${getWalletName(draftTx.walletId)}`;
@@ -1461,7 +1461,7 @@
         const bal = getWalletBalance(w.id);
         const pct = positiveTotal > 0 ? Math.max(0, Math.min(100, Math.round((Math.max(0, bal) / positiveTotal) * 100))) : 0;
         return `
-          <button type="button" data-jump-wallet="${w.id}" class="wallet-source-card shrink-0 min-w-[128px] text-left p-2.5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/10 transition">
+          <button type="button" data-jump-wallet="${w.id}" class="wallet-source-card shrink-0 min-w-[128px] text-left p-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 transition">
             <div class="flex items-center justify-between gap-2">
               <span class="flex items-center gap-1.5 min-w-0 text-xs font-semibold text-slate-100">${walletTile(w.name, 'ic-sm')}<span class="truncate">${esc(w.name)}</span></span>
               <span class="text-[10px] font-bold text-indigo-200">${pct}%</span>
@@ -2363,14 +2363,182 @@
       showToast('Đã xuất file JSON sao lưu!');
     });
 
+    // === Xuất Excel (.xlsx) không cần thư viện, chạy được offline ===
+    function zipStore(files) {
+      const enc = new TextEncoder(), parts = [], dir = [];
+      const crcT = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+      const le = (...p) => { const o = []; p.forEach(([v, n]) => { for (let i = 0; i < n; i++) o.push((v >>> (8 * i)) & 255); }); return new Uint8Array(o); };
+      let offset = 0;
+      for (const [name, text] of files) {
+        const nm = enc.encode(name), data = enc.encode(text);
+        let c = -1; for (const b of data) c = crcT[(c ^ b) & 255] ^ (c >>> 8); c = (c ^ -1) >>> 0;
+        const meta = [[20, 2], [0x800, 2], [0, 2], [0, 2], [33, 2], [c, 4], [data.length, 4], [data.length, 4], [nm.length, 2], [0, 2]];
+        const head = le([0x04034b50, 4], ...meta);
+        parts.push(head, nm, data);
+        dir.push(le([0x02014b50, 4], [20, 2], ...meta, [0, 2], [0, 2], [0, 2], [0, 4], [offset, 4]), nm);
+        offset += head.length + nm.length + data.length;
+      }
+      const size = dir.reduce((s, a) => s + a.length, 0);
+      return [...parts, ...dir, le([0x06054b50, 4], [0, 2], [0, 2], [files.length, 2], [files.length, 2], [size, 4], [offset, 4], [0, 2])];
+    }
+
+    function buildXlsx(txs) {
+      const x = v => String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const COL = 'ABCDEFGHI';
+      // Ô: chuỗi, số, hoặc {f: công thức, v: giá trị}; s = kiểu
+      const row = (r, cells, ht) => `<row r="${r}"${ht ? ` ht="${ht}" customHeight="1"` : ''}>` + cells.map(([v, s], i) => {
+        const a = `r="${COL[i]}${r}" s="${s}"`;
+        if (v && typeof v === 'object') return `<c ${a}><f>${x(v.f)}</f><v>${v.v}</v></c>`;
+        if (typeof v === 'number') return `<c ${a}><v>${v}</v></c>`;
+        return `<c ${a} t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+      }).join('') + '</row>';
+      const sheet = (widths, rows, extra, freeze, draw = '') => `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0">${freeze ? '<pane ySplit="4" topLeftCell="A5" state="frozen"/>' : ''}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" style="26" customWidth="1"/>`).join('')}<col min="${widths.length + 1}" max="60" width="12" style="26" customWidth="1"/></cols><sheetData>${rows.join('')}</sheetData>${extra}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/><headerFooter><oddFooter>&amp;LMạch Tiền by DangTrinh&amp;RTrang &amp;P / &amp;N</oddFooter></headerFooter>${draw}</worksheet>`;
+
+      const sorted = [...txs].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const last = Math.max(sorted.length + 4, 5);
+      const num = t => Number(t.amount) || 0;
+      const dm = d => d.split('-').reverse().join('/');
+      const dates = sorted.map(t => String(t.date).slice(0, 10)).filter(d => /^\d{4}-\d\d-\d\d$/.test(d)).sort();
+      const period = dates.length ? `Kỳ báo cáo: ${dm(dates[0])} – ${dm(dates[dates.length - 1])}` : 'Chưa phát sinh giao dịch';
+      const made = period + '  |  Ngày lập: ' + new Date().toLocaleDateString('vi-VN') + '  |  Đơn vị tính: VND';
+      const LABEL = { expense: 'Khoản chi', income: 'Khoản thu', transfer: 'Chuyển khoản / Vay nợ' };
+      const serial = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d); return m ? (Date.UTC(+m[1], m[2] - 1, +m[3]) - Date.UTC(1899, 11, 30)) / 864e5 : d; };
+
+      const main = [row(1, [['BẢNG KÊ CHI TIẾT GIAO DỊCH', 1], ['', 1], ['', 1], ['', 1], ['', 1], ['', 1], ['', 1], ['', 1], ['', 1]], 46), row(2, [[made, 2], ['', 2], ['', 2], ['', 2], ['', 2], ['', 2], ['', 2], ['', 2], ['', 2]], 24),
+        row(4, ['STT', 'Ngày giao dịch', 'Loại giao dịch', 'Hạng mục', 'Tài khoản chuyển', 'Tài khoản nhận', 'Đối tượng', 'Số tiền (VND)', 'Diễn giải'].map(h => [h, 3]), 28)];
+      sorted.forEach((t, i) => {
+        const z = i % 2 ? 6 : 0;
+        const amt = { expense: 7, income: 8 }[t.type] || 9;
+        main.push(row(i + 5, [[i + 1, 19 + i % 2], [serial(t.date), 4 + z], [LABEL[t.type] || t.type, 5 + z], [t.category, 5 + z], [getWalletName(t.walletId), 5 + z],
+          [t.toWalletId ? getWalletName(t.toWalletId) : '', 5 + z], [t.person || '', 5 + z], [num(t), amt + z],
+          [[t.note, ...(t.debts || []).map(debtLabel)].filter(Boolean).join('; '), 6 + z]]));
+      });
+
+      const rng = c => `'Chi tiết'!$${c}$5:$${c}$${last}`;
+      const sum = list => list.reduce((s, t) => s + num(t), 0);
+      const of = type => sorted.filter(t => t.type === type);
+      const inc = sum(of('income')), exp = sum(of('expense'));
+      const total = (label, v) => ({ f: `SUMIF(${rng('C')},"${label}",${rng('H')})`, v });
+
+      const tong = [row(1, [['BÁO CÁO TỔNG HỢP THU – CHI', 1], ['', 1], ['', 1], ['', 1]], 46), row(2, [[made, 2], ['', 2], ['', 2], ['', 2]], 24)];
+      let r = 4;
+      const section = (title, heads) => { tong.push(row(r++, [[title, 21]], 24)); tong.push(row(r++, heads.map(h => [h, 3]), 24)); };
+
+      section('I. CHỈ TIÊU TỔNG QUAN', ['Chỉ tiêu', 'Giá trị (VND)', 'Số giao dịch']);
+      const count = label => ({ f: `COUNTIF(${rng('C')},"${label}")`, v: sorted.filter(t => LABEL[t.type] === label).length });
+      tong.push(row(r++, [['Tổng thu nhập', 5], [total('Khoản thu', inc), 8], [count('Khoản thu'), 22]]));
+      tong.push(row(r++, [['Tổng chi tiêu', 5], [total('Khoản chi', exp), 7], [count('Khoản chi'), 22]]));
+      tong.push(row(r++, [['Thặng dư / Thâm hụt', 16], [{ f: 'B6-B7', v: inc - exp }, 17], ['', 16]]));
+      tong.push(row(r++, [['Tỷ lệ tiết kiệm', 5], [{ f: 'IF(B6=0,0,B8/B6)', v: inc ? (inc - exp) / inc : 0 }, 18], ['', 5]]));
+      r++;
+
+      section('II. CƠ CẤU CHI TIÊU THEO HẠNG MỤC', ['Hạng mục', 'Số tiền (VND)', 'Số giao dịch', 'Tỷ trọng']);
+      const cats = {};
+      of('expense').forEach(t => { (cats[t.category] = cats[t.category] || []).push(t); });
+      const first = r;
+      Object.entries(cats).sort((a, b) => sum(b[1]) - sum(a[1])).forEach(([name, list]) => {
+        const match = `(${rng('C')}="Khoản chi")*(${rng('D')}=A${r})`;
+        tong.push(row(r, [[name, 5], [{ f: `SUMPRODUCT(${match}*${rng('H')})`, v: sum(list) }, 7],
+          [{ f: `SUMPRODUCT(${match})`, v: list.length }, 22], [{ f: `IF($B$7=0,0,B${r}/$B$7)`, v: exp ? sum(list) / exp : 0 }, 18]]));
+        r++;
+      });
+      const bar = r > first ? `<conditionalFormatting sqref="D${first}:D${r - 1}"><cfRule type="dataBar" priority="1"><dataBar><cfvo type="num" val="0"/><cfvo type="num" val="1"/><color rgb="FF8FD3C8"/></dataBar></cfRule></conditionalFormatting>` : '';
+      r++;
+
+      section('III. DIỄN BIẾN THEO THÁNG', ['Tháng', 'Thu nhập (VND)', 'Chi tiêu (VND)', 'Thặng dư (VND)']);
+      [...new Set(dates.map(d => d.slice(0, 7)))].forEach(ym => {
+        const [y, mo] = ym.split('-').map(Number);
+        const month = type => sum(of(type).filter(t => String(t.date).startsWith(ym)));
+        const calc = (label, v) => ({ f: `SUMIFS(${rng('H')},${rng('C')},"${label}",${rng('B')},">="&DATE(${y},${mo},1),${rng('B')},"<"&DATE(${y},${mo + 1},1))`, v });
+        tong.push(row(r, [[`Tháng ${String(mo).padStart(2, '0')}/${y}`, 5], [calc('Khoản thu', month('income')), 8], [calc('Khoản chi', month('expense')), 7],
+          [{ f: `B${r}-C${r}`, v: month('income') - month('expense') }, 9]]));
+        r++;
+      });
+
+      // === Đánh giá (xếp loại theo số liệu tại thời điểm xuất) ===
+      const vnd = n => Math.round(n).toLocaleString('vi-VN') + ' VND';
+      const pc = n => (n * 100).toFixed(1).replace('.', ',') + '%';
+      const GOOD = 23, WARN = 24, BAD = 25;
+      const rate = inc ? (inc - exp) / inc : null;
+      const overall = rate === null ? ['Chưa đủ dữ liệu', WARN, 'Chưa ghi nhận thu nhập trong kỳ. Cần nhập đầy đủ các khoản thu để đánh giá chính xác.']
+        : rate >= 0.2 ? ['Tốt', GOOD, 'Đạt mức tích lũy khuyến nghị từ 20%. Nên duy trì và phân bổ phần thặng dư vào quỹ dự phòng hoặc tiết kiệm.']
+        : rate >= 0.1 ? ['Khá', GOOD, 'Có tích lũy nhưng dưới mức 20%. Nên rà soát các khoản chi chưa thiết yếu.']
+        : rate >= 0 ? ['Cần cải thiện', WARN, 'Phần tích lũy còn mỏng. Nên đặt hạn mức chi cho từng hạng mục.']
+        : ['Báo động', BAD, 'Chi vượt thu. Cần cắt giảm ngay các khoản chưa cấp thiết.'];
+      const ranked = Object.entries(cats).map(([n, l]) => [n, sum(l)]).sort((a, b) => b[1] - a[1]);
+      const months = [...new Set(dates.map(d => d.slice(0, 7)))];
+      const spent = ym => sum(of('expense').filter(t => String(t.date).startsWith(ym)));
+      const danhGia = [row(1, [['ĐÁNH GIÁ TÌNH HÌNH TÀI CHÍNH', 1], ['', 1], ['', 1], ['', 1]], 46), row(2, [[made, 2], ['', 2], ['', 2], ['', 2]], 24),
+        row(4, ['Tiêu chí', 'Kết quả', 'Xếp loại', 'Nhận xét và khuyến nghị'].map(v => [v, 3]), 26)];
+      let e = 5;
+      const judge = (name, value, [grade, style, text]) => danhGia.push(row(e++, [[name, 5], [value, 19], [grade, style], [text, 6]], 48));
+      judge('Tỷ lệ tiết kiệm', rate === null ? '—' : pc(rate), overall);
+      judge('Cân đối thu chi', vnd(inc - exp), inc >= exp
+        ? ['Đảm bảo', GOOD, 'Thu nhập đủ bù đắp chi tiêu trong kỳ.']
+        : ['Thâm hụt', BAD, `Chi tiêu vượt thu nhập ${vnd(exp - inc)}.`]);
+      if (ranked.length) {
+        const [name, v] = ranked[0], share = v / exp;
+        judge('Hạng mục chi lớn nhất', `${name} (${pc(share)})`, share > 0.4
+          ? ['Cần lưu ý', WARN, `Chi tiêu tập trung nhiều vào "${name}". Giảm 10% hạng mục này tiết kiệm được khoảng ${vnd(v * 0.1)}.`]
+          : ['Hợp lý', GOOD, 'Không có hạng mục nào chiếm quá 40% tổng chi.']);
+      }
+      if (months.length > 1) {
+        const [prev, cur] = months.slice(-2).map(spent), diff = prev ? (cur - prev) / prev : null;
+        judge('Chi tiêu so với tháng trước', diff === null ? '—' : (diff > 0 ? '+' : '') + pc(diff), diff > 0.1
+          ? ['Tăng cao', WARN, 'Chi tiêu tháng gần nhất tăng trên 10%. Nên kiểm tra các khoản phát sinh mới.']
+          : ['Ổn định', GOOD, 'Chi tiêu không tăng quá 10%. Lưu ý tháng gần nhất có thể chưa kết thúc.']);
+      }
+      if (dates.length) {
+        const days = Math.round((serial(dates[dates.length - 1]) - serial(dates[0]))) + 1;
+        judge('Chi bình quân mỗi ngày', vnd(exp / days), ['Tham khảo', 19, `Tính trên ${days} ngày, từ giao dịch đầu tiên đến giao dịch gần nhất.`]);
+      }
+      e++;
+      danhGia.push(row(e, [['KẾT LUẬN CHUNG', 21]], 24));
+      danhGia.push(row(e + 1, [['Xếp loại', 16], [overall[0], overall[1]]], 30));
+      danhGia.push(row(e + 2, [['Ngưỡng tiết kiệm: Tốt từ 20% · Khá 10–20% · Cần cải thiện 0–10% · Báo động dưới 0%.', 27]]));
+
+      // === Biểu đồ chi tiêu theo hạng mục ===
+      const n = ranked.length, A = 'http://schemas.openxmlformats.org/drawingml/2006/main', C = 'http://schemas.openxmlformats.org/drawingml/2006/chart';
+      const chartRef = c => `'Tổng hợp'!$${c}$${first}:$${c}$${first + n - 1}`;
+      const axis = (tag, id, cross, pos, extra) => `<c:${tag}><c:axId val="${id}"/><c:scaling><c:orientation val="${tag === 'catAx' ? 'maxMin' : 'minMax'}"/></c:scaling><c:delete val="${tag === 'valAx' ? 1 : 0}"/><c:axPos val="${pos}"/><c:crossAx val="${cross}"/>${extra}</c:${tag}>`;
+      const chart = `<?xml version="1.0" encoding="UTF-8"?><c:chartSpace xmlns:c="${C}" xmlns:a="${A}"><c:roundedCorners val="0"/><c:chart><c:title><c:tx><c:rich><a:bodyPr/><a:p><a:pPr><a:defRPr sz="1200" b="1"/></a:pPr><a:r><a:rPr lang="vi-VN" sz="1200" b="1"/><a:t>Chi tiêu theo hạng mục (VND)</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/><c:barChart><c:barDir val="bar"/><c:grouping val="clustered"/><c:varyColors val="0"/><c:ser><c:idx val="0"/><c:order val="0"/><c:spPr><a:solidFill><a:srgbClr val="0F6E66"/></a:solidFill></c:spPr><c:invertIfNegative val="0"/><c:dLbls><c:numFmt formatCode="#,##0" sourceLinked="0"/><c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls><c:cat><c:strRef><c:f>${chartRef('A')}</c:f></c:strRef></c:cat><c:val><c:numRef><c:f>${chartRef('B')}</c:f></c:numRef></c:val></c:ser><c:gapWidth val="60"/><c:axId val="1"/><c:axId val="2"/></c:barChart>${axis('catAx', 1, 2, 'l', '')}${axis('valAx', 2, 1, 'b', '')}</c:plotArea><c:plotVisOnly val="1"/></c:chart></c:chartSpace>`;
+      const at = (c, r0) => `<xdr:col>${c}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${r0}</xdr:row><xdr:rowOff>0</xdr:rowOff>`;
+      const drawing = `<?xml version="1.0" encoding="UTF-8"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="${A}"><xdr:twoCellAnchor><xdr:from>${at(5, 3)}</xdr:from><xdr:to>${at(12, 4 + Math.max(14, n * 2))}</xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Chart 1"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="${C}"><c:chart xmlns:c="${C}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>`;
+
+      // Kiểu: 0 mặc định, 1 tiêu đề, 2 phụ đề, 3 đầu bảng, 4-9 dòng thường, 10-15 dòng xen kẽ, 16-18 tổng hợp
+      const xf = (font, fill, fmt = 0, align = '', border = 1) => `<xf numFmtId="${fmt}" fontId="${font}" fillId="${fill}" borderId="${border}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" ${align}/></xf>`;
+      const body = fill => [xf(0, fill, 164, 'horizontal="center"'), xf(0, fill, 0, 'indent="1"'), xf(0, fill, 0, 'wrapText="1"'), xf(4, fill, 165), xf(5, fill, 165), xf(0, fill, 165)];
+      const styles = [xf(0, 0, 0, '', 0), xf(7, 2, 0, 'indent="1"', 0), xf(8, 2, 0, 'indent="1"', 0), xf(3, 2, 0, 'horizontal="center"'),
+        ...body(9), ...body(3), xf(6, 4, 0, 'indent="1"'), xf(6, 4, 165), xf(0, 0, 10, 'horizontal="center"'),
+        xf(0, 0, 0, 'horizontal="center"'), xf(0, 3, 0, 'horizontal="center"'), xf(6, 8, 0, '', 0), xf(0, 0, 3, 'horizontal="center"'),
+        ...[5, 6, 7].map(f => xf(6, f, 0, 'horizontal="center" wrapText="1"')), xf(0, 8, 0, '', 0), xf(2, 8, 0, '', 0)];
+      const font = (sz, color, b = '') => `<font>${b}<sz val="${sz}"/><color rgb="FF${color}"/><name val="Arial"/></font>`;
+      const fill = color => `<fill><patternFill patternType="solid"><fgColor rgb="FF${color}"/></patternFill></fill>`;
+      const fonts = [font(10, '0F1F33'), font(18, '0E2A47', '<b/>'), font(9, '5D6B7E', '<i/>'), font(10, 'FFFFFF', '<b/>'), font(10, 'BE123C'), font(10, '047857'), font(11, '0E2A47', '<b/>'), font(18, 'FFFFFF', '<b/>'), font(10, 'F2C46D', '<i/>')];
+      const side = n => `<${n} style="thin"><color rgb="FFDCE3EC"/></${n}>`;
+      const ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+      const rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+      const ct = 'application/vnd.openxmlformats-officedocument.spreadsheetml';
+      const head = '<?xml version="1.0" encoding="UTF-8"?>';
+      const rels = list => `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${list.map(([type, target], i) => `<Relationship Id="rId${i + 1}" Type="${rel}/${type}" Target="${target}"/>`).join('')}</Relationships>`;
+      return zipStore([
+        ...(n ? [['xl/drawings/drawing1.xml', drawing], ['xl/drawings/_rels/drawing1.xml.rels', rels([['chart', '../charts/chart1.xml']])],
+          ['xl/worksheets/_rels/sheet2.xml.rels', rels([['drawing', '../drawings/drawing1.xml']])], ['xl/charts/chart1.xml', chart]] : []),
+        ['[Content_Types].xml', `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${ct}.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${ct}.styles+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${ct}.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="${ct}.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="${ct}.worksheet+xml"/>${n ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/><Override PartName="/xl/charts/chart1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>' : ''}</Types>`],
+        ['_rels/.rels', rels([['officeDocument', 'xl/workbook.xml']])],
+        ['xl/workbook.xml', `${head}<workbook ${ns} xmlns:r="${rel}"><sheets><sheet name="Tổng hợp" sheetId="2" r:id="rId2"/><sheet name="Đánh giá" sheetId="3" r:id="rId4"/><sheet name="Chi tiết" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="2" hidden="1">'Chi tiết'!$A$4:$I$${last}</definedName><definedName name="_xlnm.Print_Titles" localSheetId="2">'Chi tiết'!$4:$4</definedName></definedNames><calcPr fullCalcOnLoad="1"/></workbook>`],
+        ['xl/_rels/workbook.xml.rels', rels([['worksheet', 'worksheets/sheet1.xml'], ['worksheet', 'worksheets/sheet2.xml'], ['styles', 'styles.xml'], ['worksheet', 'worksheets/sheet3.xml']])],
+        ['xl/styles.xml', `${head}<styleSheet ${ns}><numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="#,##0;-#,##0;0"/></numFmts><fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="10"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill('0E2A47')}${fill('F3F7FA')}${fill('E3F1EF')}${fill('D1FAE5')}${fill('FEF3C7')}${fill('FFE4E6')}${fill('E9EEF5')}${fill('FFFFFF')}</fills><borders count="2"><border/><border>${['left', 'right', 'top', 'bottom'].map(side).join('')}</border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="${styles.length}">${styles.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+        ['xl/worksheets/sheet1.xml', sheet([7, 16, 23, 18, 19, 18, 18, 18, 44], main, `<autoFilter ref="A4:I${last}"/><mergeCells count="2"><mergeCell ref="A1:I1"/><mergeCell ref="A2:I2"/></mergeCells>`, true)],
+        ['xl/worksheets/sheet3.xml', sheet([30, 26, 18, 70], danhGia, '<mergeCells count="2"><mergeCell ref="A1:D1"/><mergeCell ref="A2:D2"/></mergeCells>')],
+        ['xl/worksheets/sheet2.xml', sheet([34, 20, 20, 20], tong, `<mergeCells count="2"><mergeCell ref="A1:D1"/><mergeCell ref="A2:D2"/></mergeCells>${bar}`, false, n ? '<drawing xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1"/>' : '')]
+      ]);
+    }
+
     document.getElementById('export-csv-btn').addEventListener('click', () => {
-      const header = 'Ngày,Loại,Danh mục,Ví nguồn,Ví nhận,Người liên quan,Số tiền,Ghi chú\n';
-      const cell = v => `"${String(v).replace(/^(?=[=+\-@\t\r])/, "'").replace(/"/g, '""')}"`;
-      const rows = state.transactions.map(t => [t.date, TYPE_META[t.type]?.label || t.type, t.category, getWalletName(t.walletId), t.toWalletId ? getWalletName(t.toWalletId) : '', t.person || '']
-        .map(cell).concat(t.amount, cell([t.note, ...(t.debts || []).map(debtLabel)].join('; '))).join(',')).join('\n');
-      downloadFile('chi-tieu-dangtrinh.csv', '\uFEFF' + header + rows, 'text/csv;charset=utf-8');
+      downloadFile('Bao-cao-thu-chi.xlsx', new Blob(buildXlsx(state.transactions)), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       SoundFX.save('transfer');
-      showToast('Đã xuất file CSV!');
+      showToast('Đã xuất báo cáo Excel!');
     });
 
     document.getElementById('import-json-input').addEventListener('change', (e) => {
@@ -2587,10 +2755,6 @@
       ],{duration:600+Math.random()*400,easing:'cubic-bezier(.3,.6,.6,1)',fill:'forwards'}).onfinish=()=>el.remove();
     }
   }
-  // Chạm nút: vài xu nhỏ
-  document.addEventListener('pointerdown',e=>{
-    if(e.target.closest('button'))burst(e.clientX,e.clientY,3,60,12);
-  },{passive:true});
   // Lưu giao dịch: chùm xu lớn; thu nhập thì nhiều hơn
   const save=SoundFX.save;
   SoundFX.save=type=>{save(type);burst(innerWidth/2,innerHeight*.6,type==='income'?26:12,220,18);};
@@ -2769,7 +2933,7 @@ html #app #total-balance{font-size:clamp(1.6rem,8vw,2.4rem)}
   @keyframes fx-rise{from{opacity:0;translate:0 14px}}
   @keyframes fx-grow{from{transform:scaleX(0)}}
 }
-#app button:active{scale:.95}
+
 .fx-coin{position:fixed;z-index:70;width:var(--d);height:var(--d);margin:calc(var(--d)/-2);border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff3b0,#f5b301 60%,#b97a00);box-shadow:inset 0 0 0 2px #ffd95a;color:#7a4d00;font:800 calc(var(--d)*.6)/var(--d) sans-serif;text-align:center}
 /* === pro-fx === */
 html #app>header{transition:box-shadow .25s ease}
@@ -2901,8 +3065,8 @@ html body #app nav>div:has(>.nav-btn:nth-child(4).text-indigo-600){--tab:3}
 html body #app nav>div:has(>.nav-btn:nth-child(5).text-indigo-600){--tab:4}
 html body #app nav .nav-btn{position:relative;z-index:1;-webkit-tap-highlight-color:transparent}
 html body #app nav .nav-btn svg{transition:background .2s,scale .15s}
-html body #app nav .nav-btn:active svg{scale:.86}
-html body #app nav .nav-btn.text-indigo-600 svg{animation:tb-bounce .32s cubic-bezier(.25,.8,.25,1)}
+
+
 @keyframes tb-bounce{from{scale:.88}55%{scale:1.05}to{scale:1}}
 @media (prefers-reduced-motion:reduce){html body #app nav>div::before{transition:none}html body #app nav .nav-btn.text-indigo-600 svg{animation:none}}
 /* === tab-center === */
