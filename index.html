@@ -368,17 +368,6 @@
         <!-- Quick suggestion chips -->
         <div id="input-suggestions" class="flex flex-wrap items-center gap-1.5 pt-1.5 pb-0.5">
           <span class="text-[11px] text-slate-400 shrink-0 mr-0.5"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></svg> Thử:</span>
-          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Ăn cơm</button>
-          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Nạp ngân hàng</button>
-          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Nhận tiền mặt</button>
-          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Nhận tiền tài khoản</button>
-          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Mẹ cho</button>
-          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Ba cho</button>
-          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Chuyển tiền cho Mẹ</button>
-          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Mua đồ ăn và nước uống</button>
-          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Mua quần áo</button>
-          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Tiền điện nước</button>
-          <button type="button" class="suggestion-chip shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 transition">Tiền wifi</button>
         </div>
       </section>
 
@@ -574,6 +563,16 @@
       }
     };
 
+    const DEFAULT_QUICK_TAGS = ['Ăn cơm', 'Nạp ngân hàng', 'Nhận tiền mặt', 'Nhận tiền tài khoản', 'Mẹ cho', 'Ba cho',
+      'Chuyển tiền cho Mẹ', 'Mua đồ ăn và nước uống', 'Mua quần áo', 'Tiền điện nước', 'Tiền wifi'];
+    const MAX_QUICK_TAGS = 30, MAX_QUICK_TAG_LEN = 60;
+
+    // Gọn khoảng trắng, bỏ thẻ rỗng và thẻ trùng
+    function cleanQuickTags(list) {
+      const tags = list.map(t => t.replace(/\s+/g, ' ').trim().slice(0, MAX_QUICK_TAG_LEN).trim()).filter(Boolean);
+      return [...new Set(tags)].slice(0, MAX_QUICK_TAGS);
+    }
+
     // Kiểm tra và chuẩn hóa; ném lỗi nếu dữ liệu không dùng được
     function validateData(input) {
       const fail = m => { throw new Error(m); };
@@ -606,6 +605,10 @@
           return out;
         }))
       };
+      if (input.quickTags != null) {
+        if (!Array.isArray(input.quickTags)) fail('Danh sách thẻ gợi ý sai định dạng');
+        data.quickTags = cleanQuickTags(input.quickTags.map(str));
+      }
       for (let v = version + 1; v <= SCHEMA_VERSION; v++) MIGRATIONS[v](data);
       data.schemaVersion = SCHEMA_VERSION;
       return data;
@@ -1205,14 +1208,92 @@
       smartInput.focus();
     });
 
-    document.querySelectorAll('.suggestion-chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        SoundFX.tap();
-        smartInput.value = btn.textContent + ' ';
-        handleSmartInput();
-        smartInput.focus();
-      });
+    const quickTagBox = document.getElementById('input-suggestions');
+    const getQuickTags = () => state.quickTags ?? DEFAULT_QUICK_TAGS;
+
+    function renderQuickTags() {
+      quickTagBox.querySelectorAll('button').forEach(b => b.remove());
+      const add = (text, cls) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = text;
+        b.className = `${cls} shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full transition`;
+        quickTagBox.appendChild(b);
+      };
+      getQuickTags().forEach(tag => add(tag, 'suggestion-chip bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'));
+      add('✎ Sửa thẻ', 'edit-tags-btn border border-dashed border-slate-400 text-slate-500 dark:text-slate-400');
+      if (quickTagBox.classList.contains('show')) quickTagBox.style.setProperty('--tags-h', (quickTagBox.scrollHeight + 8) + 'px');
+    }
+
+    quickTagBox.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      SoundFX.tap();
+      if (btn.classList.contains('edit-tags-btn')) {
+        smartInput.blur();
+        openQuickTagEditor();
+        return;
+      }
+      smartInput.value = btn.textContent + ' ';
+      handleSmartInput();
+      smartInput.focus();
     });
+
+    function openQuickTagEditor() {
+      let draft = [...getQuickTags()];
+      openModal('Sửa thẻ gợi ý', `
+        <div id="qt-list" class="space-y-2 overflow-y-auto" style="max-height:45vh"></div>
+        <button type="button" id="qt-add" class="w-full py-2.5 rounded-xl border border-dashed border-slate-400 text-xs font-bold">+ Thêm thẻ</button>
+        <div class="flex gap-2">
+          <button type="button" id="qt-default" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Về mặc định</button>
+          <button type="button" id="qt-save" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold">Lưu thẻ</button>
+        </div>
+      `);
+      const list = document.getElementById('qt-list');
+      const btnCls = 'shrink-0 w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm font-bold';
+
+      const draw = () => {
+        list.innerHTML = draft.map((tag, i) => `
+          <div class="flex items-center gap-1.5">
+            <input type="text" data-i="${i}" value="${esc(tag)}" maxlength="${MAX_QUICK_TAG_LEN}" placeholder="VD: Đổ xăng 50k" aria-label="Thẻ ${i + 1}" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+            <button type="button" data-up="${i}" class="${btnCls}" aria-label="Đưa lên" ${i ? '' : 'disabled style="opacity:.3"'}>↑</button>
+            <button type="button" data-del="${i}" class="${btnCls} text-rose-500" aria-label="Xóa thẻ">✕</button>
+          </div>
+        `).join('');
+        document.getElementById('qt-add').disabled = draft.length >= MAX_QUICK_TAGS;
+      };
+
+      list.addEventListener('input', e => { draft[e.target.dataset.i] = e.target.value; });
+      list.addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.up) {
+          const i = Number(b.dataset.up);
+          [draft[i - 1], draft[i]] = [draft[i], draft[i - 1]];
+        } else {
+          draft.splice(Number(b.dataset.del), 1);
+        }
+        draw();
+      });
+      document.getElementById('qt-add').addEventListener('click', () => {
+        draft.push('');
+        draw();
+        list.querySelector(`[data-i="${draft.length - 1}"]`).focus();
+      });
+      document.getElementById('qt-default').addEventListener('click', () => {
+        draft = [...DEFAULT_QUICK_TAGS];
+        draw();
+      });
+      document.getElementById('qt-save').addEventListener('click', () => {
+        const previous = state.quickTags;
+        const apply = tags => { state.quickTags = tags; saveState(); renderQuickTags(); };
+        apply(cleanQuickTags(draft));
+        closeModal();
+        SoundFX.save('transfer');
+        showToast('Đã lưu thẻ gợi ý', () => apply(previous));
+      });
+      draw();
+    }
 
     // Editable Preview Chips
     document.getElementById('chip-type').addEventListener('click', () => {
@@ -1410,7 +1491,7 @@
             <p class="text-sm font-semibold leading-5 text-slate-900 dark:text-white line-clamp-2">${esc(tx.note)}</p>
             <div class="flex flex-wrap items-center gap-x-1.5 mt-1 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
               <span class="font-medium">${esc(tx.category)}</span>
-              <span class="whitespace-nowrap tabular-nums"><span aria-hidden="true" class="mr-1.5 opacity-50">•</span>${vnDate(tx.date)}</span>
+              <span class="whitespace-nowrap tabular-nums"><span aria-hidden="true" class="mr-1.5 opacity-50">•</span>${vnDate(tx.date)}${/^\d\d:\d\d(:\d\d)?$/.test(tx.time) ? ' ' + tx.time : ''}</span>
               ${person ? `<span class="whitespace-nowrap"><span aria-hidden="true" class="mr-1.5 opacity-50">•</span>${esc(person)}</span>` : ''}
             </div>
             ${Object.values((tx.debts || []).reduce((m, d) => { const k = d.dir + d.person; (m[k] ||= { ...d, amount: 0 }).amount += d.amount; return m; }, {})).map(d => `<p class="mt-1 text-[11px] font-semibold ${d.dir === 'owesMe' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${esc(debtLabel(d))}${isPaid(d) ? ' (đã xong)' : ''}</p>`).join('')}
@@ -1945,11 +2026,7 @@
           + section(items.filter(x => x.d.dir === 'iOwe'), key, 'iOwe') + history(key);
         const face = avatar(name);
         const frame = 'p-4 rounded-2xl bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700';
-        if (debtTab !== 'big') return `<div class="${frame}">
-          <div class="flex items-center gap-3">${face}<div class="min-w-0"><div class="text-sm font-bold text-slate-900 dark:text-white truncate">${esc(name)}</div><div class="text-[11px] text-slate-400">${items.length} khoản đang mở</div></div></div>
-          ${body}
-        </div>`;
-        // Khoản lớn: ngoài danh sách chỉ hiện ai nợ bao nhiêu, bấm vào mới nổi bảng chi tiết
+        // Cả hai tab: ngoài danh sách chỉ hiện ai nợ bao nhiêu, bấm vào mới nổi bảng chi tiết
         details[key] = { name, body };
         const lines = [['owesMe', 'Nợ bạn'], ['iOwe', 'Bạn cần gửi']].map(([dir, label]) => {
           const part = items.filter(x => x.d.dir === dir);
@@ -1986,6 +2063,8 @@
         const body = document.getElementById('modal-body');
         const act = (cls, fn) => on(cls, data => { closeModal(); fn(data); }, body);
         act('.part-btn', x => askPartial(x.tx, +x.i));
+        act('.move-btn', x => askMove(x.tx, +x.i));
+        act('.merge-btn', x => mergeDebts(x.who, x.dir));
         act('.settle-btn', x => settleDebt(x.tx, +x.i));
         act('.group-btn', x => askPartialGroup(x.who, x.dir));
         act('.collect-btn', x => confirmCollect(x.who, x.dir));
@@ -2239,6 +2318,7 @@
       renderLedger();
       renderAnalytics();
       renderSettings();
+      renderQuickTags();
     }
 
     // =========================================================
@@ -3140,5 +3220,435 @@ html body #app #input-suggestions .suggestion-chip{font-size:12.5px;padding:.4re
   @keyframes tf-bar{from{scale:0 1}}
 }
 </style>
+<script id="bill-scan-js">
+// Quét bill BIDV SmartBanking: OCR ngay trên máy, ảnh không gửi đi đâu.
+const BILL_CFG = {
+  ocrSrc: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
+  timeoutMs: 90000,
+  // Mô hình 'eng': đã thử trên bill BIDV thật, đọc đúng số và tên hơn 'vie'
+  lang: 'eng',
+  notAmountLine: /\b(phi|so du|han muc|vat)\b/,
+  notName: /\b(bidv|ngan hang|bank|smartbanking|giao dich|thanh cong|thanh toan|tai khoan|so tien|noi dung|napas|vnd)\b/
+};
+
+// Sửa lỗi OCR hay gặp ở số tròn: 0 thành O, dư khoảng trắng, rớt dấu phẩy
+const fixMoney = s => s.replace(/(?<![\p{L}\d.,])\d[\dOoQ]*(?:\s?[.,]\s?[\dOoQ]{3})+(?![\dOoQ])/gu,
+  m => m.replace(/[OoQ]/g, '0').replace(/[\s.,]/g, '').replace(/\B(?=(\d{3})+$)/g, ','));
+
+// Mốc trên bill, chấp nhận OCR đọc lệch vài chữ
+const isOkLine = l => /th[a-z0-9]{0,2}nh\s*c[o0a]ng|giao\s*d[il1]ch\s*th/.test(l);
+const isToLine = l => /^\W*(?:[a-z]\s)?[d0o]e[nm](?:\s*[:;.,]|\s+(?=\S))/.test(l);
+const amountLine = folded => {
+  const ok = folded.findIndex(isOkLine);
+  const i = folded.findIndex((l, k) => k > ok && /\d{1,3}(?:[.,]\d{3})+/.test(fixMoney(l)) && !/\b(phi|so du|han muc|vat)\b/.test(l));
+  return i >= 0 ? i : ok >= 0 ? ok + 1 : -1;
+};
+// 28 / 12 /2O26 13 : 59:13 -> 28/12/2026 13:59:13
+const fixDate = s => s.replace(/[\dOo]{1,2}\s?\/\s?[\dOo]{1,2}\s?\/\s?[2Z][\dOo]{3}(?:\s*[\dOo]{2}\s?[:.]\s?[\dOo]{2}\s?[:.]\s?[\dOo]{2})?/g,
+  m => m.replace(/[Oo]/g, '0').replace(/Z/g, '2').replace(/\s?([\/:.])\s?/g, '$1').replace(/(20\d\d)\s*(\d\d)[:.](\d\d)[:.](\d\d)/, '$1 $2:$3:$4'));
+
+const foldVi = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+
+// Tên trên bill viết HOA toàn bộ: lấy cụm chữ hoa, bỏ được nhãn "Đến:" dù OCR đọc lệch kiểu gì
+function recipientFrom(line) {
+  const caps = line.match(/(?<!\p{L})\p{Lu}{2,}(?: +\p{Lu}+)+(?!\p{L})/u);
+  // Chữ lẻ cuối dòng thường là hoa văn nền bị đọc nhầm (trừ "Y")
+  return caps ? caps[0].replace(/ +(?!Y$)\p{Lu}$/u, '') : line.replace(/^\W*(?:[đĐdbp][eéèêếềến]{1,2}n?)\s*[:;.]?\s+/iu, '').trim();
+}
+
+// Cụm từ để thêm lại dấu cho "Nội dung" không dấu. Muốn thêm cụm mới thì ghi vào đây (có dấu).
+// Chỉ dùng cụm từ 2 chữ trở lên để không đổi nhầm tên người (Tien, An, Mai...)
+const BILL_PHRASES = [
+  'cơm gà', 'cơm sườn', 'cơm chiên', 'mì quảng', 'mì cay', 'mì xào', 'bánh cuốn', 'bánh tráng',
+  'bánh chưng', 'bánh tét', 'bánh trung thu', 'xôi gà', 'cháo lòng', 'bún riêu', 'bún mắm', 'gỏi cuốn',
+  'nem nướng', 'chả giò', 'ốc luộc', 'ăn ốc', 'ăn lẩu', 'ăn kem', 'ăn chè', 'ăn bún',
+  'ăn phở', 'ăn cơm', 'đi ăn', 'đi chợ', 'đi nhậu', 'đi chơi', 'đi siêu thị', 'siêu thị',
+  'cửa hàng', 'tiện lợi', 'nước dừa', 'nước cam', 'nước suối', 'nước lọc', 'bình nước', 'sữa chua',
+  'sữa tươi', 'sữa bột', 'rượu bia', 'thuốc lá', 'đá viên', 'khoai tây', 'khoai lang', 'cà chua',
+  'hành tỏi', 'rau muống', 'sầu riêng', 'dưa hấu', 'xoài chín', 'thịt vịt', 'cá kho', 'tôm khô',
+  'mực khô', 'đậu phụ', 'đường cát', 'muối ăn', 'bột ngọt', 'hạt nêm', 'tương ớt', 'nước tương',
+  'áo thun', 'áo sơ mi', 'áo khoác', 'áo mưa', 'áo dài', 'quần jean', 'quần tây', 'quần đùi',
+  'váy đầm', 'đôi giày', 'đôi dép', 'mũ bảo hiểm', 'kính mát', 'đồng hồ', 'dây chuyền', 'nhẫn vàng',
+  'bông tai', 'thắt lưng', 'ví da', 'ba lô', 'vớ chân', 'khẩu trang', 'nước hoa', 'kem chống nắng',
+  'khăn giấy', 'khăn tắm', 'bàn chải', 'dao cạo', 'nồi cơm', 'bếp gas', 'tủ lạnh', 'máy giặt',
+  'máy lạnh', 'quạt máy', 'tivi mới', 'bàn ghế', 'giường ngủ', 'chăn ga', 'gối nệm', 'chén dĩa',
+  'xoong nồi', 'bóng đèn', 'ổ cắm', 'dây điện', 'ống nước', 'chìa khóa', 'ổ khóa', 'rèm cửa',
+  'cây cảnh', 'phân bón', 'thức ăn chó', 'thức ăn mèo', 'thức ăn cá', 'thú cưng', 'thú y', 'đổ dầu',
+  'bơm xe', 'thay lốp', 'thay vỏ', 'thay ruột', 'rửa ô tô', 'phí đường bộ', 'phí cầu đường', 'đăng kiểm',
+  'bằng lái', 'giấy tờ', 'công chứng', 'gửi hàng', 'nhận hàng', 'giao hàng', 'phí giao hàng', 'trả hàng',
+  'đặt hàng', 'đặt cơm', 'đặt đồ ăn', 'đặt xe', 'xe ôm', 'xe buýt', 'xe khách', 'taxi đi làm',
+  'đi làm', 'đi học', 'về quê', 'tiền internet', 'cước điện thoại', 'tiền thuê nhà', 'tiền thuê trọ', 'tiền thuê xe',
+  'tiền công', 'tiền lương thợ', 'tiền giúp việc', 'giữ trẻ', 'gửi trẻ', 'tiền bỉm', 'bỉm sữa', 'tã bỉm',
+  'đồ em bé', 'đồ trẻ em', 'học thêm toán', 'học tiếng anh', 'học lái xe', 'lệ phí thi', 'lệ phí', 'quỹ lớp',
+  'quỹ công ty', 'liên hoan', 'tất niên', 'tân niên', 'tân gia', 'tiền tết', 'quà tết', 'hoa tươi',
+  'hoa quả cúng', 'đồ cúng', 'vàng mã', 'nhang đèn', 'cúng rằm', 'đi chùa', 'công đức', 'phẫu thuật',
+  'xét nghiệm', 'tiêm phòng', 'chích ngừa', 'siêu âm', 'khám thai', 'nhập viện', 'thực phẩm chức năng', 'kính cận',
+  'niềng răng', 'nhổ răng', 'trám răng', 'massage thư giãn', 'chăm sóc da', 'nối mi', 'uốn tóc', 'nhuộm tóc',
+  'hát karaoke', 'chơi game', 'mua thẻ game', 'gói data', 'gói mạng', 'phí thường niên', 'phí duy trì', 'trả thẻ tín dụng',
+  'thẻ tín dụng', 'trả góp điện thoại', 'trả góp xe', 'lãi vay', 'tiền hụi', 'đóng hụi', 'chơi họ', 'góp vốn',
+  'vốn làm ăn', 'nhập hàng', 'tiền mặt bằng', 'mặt bằng', 'trả lương', 'tạm ứng lương', 'trả lại tiền', 'chia tiền',
+  'góp tiền', 'tiền ăn chung',
+  'tạp hóa', 'đồ tạp hóa', 'mua quần áo', 'quần áo', 'giày dép', 'túi xách', 'mỹ phẩm', 'son môi',
+  'sữa rửa mặt', 'dầu gội', 'sữa tắm', 'kem đánh răng', 'giấy vệ sinh', 'bột giặt', 'nước rửa chén', 'nước giặt',
+  'đồ gia dụng', 'gia dụng', 'đồ điện tử', 'điện thoại', 'tai nghe', 'sạc dự phòng', 'ốp lưng', 'cường lực',
+  'máy tính', 'đồ chơi', 'văn phòng phẩm', 'sách vở', 'bút vở', 'quà tặng', 'mua quà', 'đồ ăn',
+  'đồ uống', 'đồ dùng', 'đồ lót', 'đồ ngủ', 'thực phẩm', 'rau củ', 'trái cây', 'hoa quả',
+  'thịt cá', 'thịt heo', 'thịt bò', 'thịt gà', 'hải sản', 'gạo nếp', 'mua gạo', 'mua rau',
+  'mua thịt', 'mua cá', 'mua trứng', 'mua sữa', 'nước mắm', 'dầu ăn', 'gia vị', 'mì tôm',
+  'bánh kẹo', 'bánh mì', 'bánh ngọt', 'bánh sinh nhật', 'cơm trưa', 'cơm tối', 'cơm sáng', 'cơm tấm',
+  'bún bò', 'bún chả', 'bún đậu', 'phở bò', 'phở gà', 'hủ tiếu', 'bánh canh', 'bánh xèo',
+  'gà rán', 'lẩu nướng', 'đồ nướng', 'ăn vặt', 'ăn khuya', 'ăn nhậu', 'ăn tiệc', 'nước ngọt',
+  'nước mía', 'sinh tố', 'trà đá', 'trà đào', 'cà phê sữa', 'tiền rau', 'tiền gạo', 'tiền sữa',
+  'tiền bia', 'tiền nước ngọt', 'tiền trà đá', 'tiền điện nước', 'tiền vệ sinh', 'tiền quản lý', 'phí quản lý', 'phí dịch vụ',
+  'phí gửi xe', 'phí vận chuyển', 'tiền ship', 'phí ship', 'tiền cọc', 'đặt cọc', 'thanh toán', 'hóa đơn',
+  'trả góp', 'tiền lãi', 'bảo hiểm', 'đóng bảo hiểm', 'đóng học phí', 'đóng tiền', 'nộp phạt', 'tiền phạt',
+  'rửa xe', 'thay nhớt', 'vá xe', 'sửa xe', 'bảo dưỡng xe', 'xăng xe', 'gửi xe', 'vé xe',
+  'vé máy bay', 'vé tàu', 'vé xem phim', 'xem phim', 'du lịch', 'khách sạn', 'đặt phòng', 'thuê phòng',
+  'thuê nhà', 'thuê xe', 'khám bệnh', 'mua thuốc', 'thuốc men', 'nhà thuốc', 'viện phí', 'nha khoa',
+  'khám răng', 'cắt tóc', 'gội đầu', 'làm tóc', 'làm móng', 'tập gym', 'sân bóng', 'đá bóng',
+  'cầu lông', 'học thêm', 'khóa học', 'tiền sách', 'đồng phục', 'gia hạn', 'đăng ký', 'nạp game',
+  'nạp tiền', 'gói cước', 'truyền hình', 'sửa điện', 'sửa nước', 'sửa nhà', 'sơn nhà', 'vật liệu',
+  'xây dựng', 'đám cưới', 'đám giỗ', 'đám tang', 'thôi nôi', 'đầy tháng', 'mừng cưới', 'sinh nhật',
+  'lì xì', 'biếu bố mẹ', 'biếu ba mẹ', 'gửi bố mẹ', 'gửi ba mẹ', 'gửi mẹ', 'gửi ba', 'cho mượn',
+  'cho vay', 'mượn tiền', 'trả tiền', 'hoàn tiền', 'ứng trước', 'chuyển khoản', 'tiền lương', 'tiền thưởng',
+  'ủng hộ', 'từ thiện', 'mua vàng', 'tiết kiệm',
+  'tiền điện nước', 'tiền điện thoại', 'tiền điện', 'tiền nước', 'tiền nhà', 'tiền trọ', 'tiền phòng', 'tiền mạng', 'tiền wifi',
+  'tiền ăn sáng', 'tiền ăn trưa', 'tiền ăn tối', 'tiền ăn', 'tiền cơm', 'tiền nhậu', 'tiền cafe', 'tiền cà phê', 'tiền trà sữa', 'tiền nước uống',
+  'tiền xăng', 'tiền xe', 'tiền vé', 'tiền gửi xe', 'tiền sửa xe', 'tiền học phí', 'tiền học', 'học phí', 'tiền thuốc', 'tiền khám bệnh',
+  'tiền hàng', 'tiền mua đồ', 'tiền quần áo', 'tiền giày', 'tiền chợ', 'tiền rác', 'tiền ga', 'tiền net', 'tiền game', 'tiền phim',
+  'tiền mừng cưới', 'tiền đám cưới', 'tiền sinh nhật', 'tiền lì xì', 'tiền góp', 'tiền nợ', 'trả nợ', 'tiền mượn', 'tiền vay',
+  'ăn sáng', 'ăn trưa', 'ăn tối', 'ăn uống', 'đổ xăng', 'nạp thẻ', 'nạp điện thoại', 'mua đồ', 'mua hàng', 'cà phê', 'trà sữa', 'điện nước'
+];
+
+function addVietnameseMarks(text) {
+  const words = String(text || '').trim().split(/\s+/);
+  const keys = BILL_PHRASES.map(p => [foldVi(p).split(' '), p]).sort((a, b) => b[0].length - a[0].length);
+  const marked = [];
+  // Cụm chồng nhau vẫn ghép được nếu chữ chung giống nhau: "ăn bún" + "bún riêu"
+  for (const [k, phrase] of keys) {
+    const parts = phrase.split(' ');
+    for (let i = 0; i + k.length <= words.length; i++) {
+      if (k.every((w, n) => words[i + n].toLowerCase() === w && (!marked[i + n] || marked[i + n] === parts[n]))) {
+        parts.forEach((part, n) => { marked[i + n] = part; });
+      }
+    }
+  }
+  words.forEach((w, i) => { if (w.toLowerCase() === 'thang' && /^\d{1,2}([\/-]\d+)?$/.test(words[i + 1] || '')) marked[i] = 'tháng'; });
+  const res = words.map((w, i) => marked[i] || w).join(' ');
+  return marked.length ? res.charAt(0).toUpperCase() + res.slice(1) : res;
+}
+
+// Các dòng "Nội dung": sau nhãn, trước "Số tham chiếu". Nhãn hay bị đọc lệch (N&i dung)
+function contentRange(folded) {
+  const label = folded.findIndex(l => /^\W*n\S{0,3}\s*dung\b/.test(l));
+  const ref = folded.findIndex((l, i) => i > label && /tham\s*chie/.test(l));
+  if (label >= 0) return { from: label + 1, end: ref > label ? Math.min(ref, label + 4) : Math.min(label + 2, folded.length) };
+  return ref > 0 ? { from: ref - 1, end: ref } : { from: 0, end: 0 };
+}
+
+function parseBidvBill(raw) {
+  const lines = String(raw || '').normalize('NFC').split(/\n+/).map(l => l.trim()).filter(Boolean);
+  const folded = lines.map(foldVi);
+  const all = folded.join('\n');
+  const out = { amount: null, recipient: '', date: '', time: '', content: '', nameGuessed: false,
+    isBidv: /bidv|smartbanking/.test(all), failed: /that bai|khong thanh cong/.test(all) };
+
+  // Chỉ nhận số có kèm đơn vị tiền, để không lấy nhầm số tài khoản / mã giao dịch
+  const money = /(?<![\d.,])(\d{1,3}(?:[.,]\d{3})+|\d{4,12})\s*(?:vnd|d(?![a-z0-9]))|(?<![a-z])vnd\s*(\d{1,3}(?:[.,]\d{3})+|\d{4,12})/;
+  const found = [];
+  folded.forEach((line, i) => {
+    const m = fixMoney(line).match(money);
+    if (!m || BILL_CFG.notAmountLine.test(line + ' ' + (/\d/.test(folded[i - 1] || '') ? '' : folded[i - 1] || ''))) return;
+    const n = Number((m[1] || m[2]).replace(/[.,]/g, ''));
+    if (Number.isSafeInteger(n) && n > 0) found.push({ n, labeled: /so tien/.test(line + ' ' + (folded[i - 1] || '')) });
+  });
+  // Số tiền nằm ngay dưới "Giao dịch thành công"; chữ VND hay bị đọc sai nên không bắt buộc ở đây
+  const ok = folded.findIndex(isOkLine);
+  const head = ok >= 0 && fixMoney(folded[ok + 1] || '').match(/^\W*(\d{1,3}(?:[.,]\d{3})+|\d{1,9}(?=\s*(?:vnd|$)))/);
+  const pick = found.find(f => f.labeled) || found[0];
+  if (head) out.amount = Number(head[1].replace(/[.,]/g, '')) || null;
+  else if (pick) out.amount = pick.n;
+  // Chữ VND đọc hỏng (vd "1,000,000wo Vv]"): lấy số có dấu ngăn nghìn đầu tiên, bỏ dòng phí / số dư
+  if (!out.amount) folded.some((line, i) => {
+    const m = fixMoney(line).match(/(?<![\d.,])\d{1,3}(?:[.,]\d{3})+(?![\d.,])/);
+    if (!m || BILL_CFG.notAmountLine.test(line + ' ' + (/\d/.test(folded[i - 1] || '') ? '' : folded[i - 1] || ''))) return false;
+    out.amount = Number(m[0].replace(/[.,]/g, ''));
+    return true;
+  });
+
+  // Người nhận: dòng "Đến:", nhãn hay bị đọc lệch nên lấy thêm mốc là dòng ngay trên "Tài khoản"
+  let to = folded.findIndex(isToLine);
+  if (to < 0) {
+    const acc = folded.findIndex(l => /tai\s*khoan/.test(l));
+    if (acc > 0) to = acc - 1;
+  }
+  if (to >= 0) out.recipient = recipientFrom(lines[to]);
+
+  const range = contentRange(folded);
+  out.content = lines.slice(range.from, range.end).join(' ');
+
+  if (!out.recipient) {
+    const i = folded.findIndex((f, k) => /^[A-Z]+( [A-Z]+){1,6}$/.test(foldVi(lines[k]).toUpperCase()) &&
+      lines[k] === lines[k].toUpperCase() && !BILL_CFG.notName.test(f));
+    if (i >= 0) { out.recipient = lines[i]; out.nameGuessed = true; }
+  }
+
+  for (const m of fixDate(all).matchAll(/(?<!\d)(\d{2})\/(\d{2})\/(20\d{2})(?:\s*(\d{2}):(\d{2}):(\d{2}))?/g)) {
+    const iso = `${m[3]}-${m[2]}-${m[1]}`;
+    const d = new Date(iso + 'T12:00');
+    if (!isNaN(d) && d.getDate() === +m[1] && d.getMonth() + 1 === +m[2] && d <= Date.now() + 864e5) {
+      out.date = iso;
+      if (m[4] && +m[4] < 24 && +m[5] < 60 && +m[6] < 60) out.time = `${m[4]}:${m[5]}:${m[6]}`;
+      break;
+    }
+  }
+  return out;
+}
+
+(() => {
+  const saveBtn = document.getElementById('quick-save-btn');
+  const file = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', hidden: true });
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'bill-scan-btn';
+  btn.setAttribute('aria-label', 'Quét bill BIDV');
+  btn.className = 'shrink-0 w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 flex items-center justify-center disabled:opacity-50';
+  btn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M7 12h10"/></svg>';
+  saveBtn.before(btn, file);
+  btn.addEventListener('click', () => { SoundFX.tap(); file.click(); });
+
+  let libPromise = null;
+  const loadLib = () => libPromise || (libPromise = new Promise((ok, fail) => {
+    const s = document.createElement('script');
+    s.src = BILL_CFG.ocrSrc;
+    s.onload = ok;
+    s.onerror = () => { libPromise = null; s.remove(); fail(new Error('Không tải được bộ OCR (cần mạng)')); };
+    document.head.appendChild(s);
+  }));
+
+  // Phóng ảnh nhỏ, chuyển xám, đảo màu nếu nền tối
+  async function prepare(blob) {
+    const url = URL.createObjectURL(blob);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const k = Math.min(3, Math.min(1242, Math.max(1000, img.width)) / img.width);
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, 0, c.width, c.height);
+      const data = g.getImageData(0, 0, c.width, c.height);
+      const p = data.data;
+      let sum = 0;
+      for (let i = 0; i < p.length; i += 4) {
+        p[i] = p[i + 1] = p[i + 2] = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+        sum += p[i];
+      }
+      if (sum / (p.length / 4) < 110) for (let i = 0; i < p.length; i += 4) p[i] = p[i + 1] = p[i + 2] = 255 - p[i];
+      g.putImageData(data, 0, 0);
+      return c;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  async function ocr(blob) {
+    await loadLib();
+    const canvas = await prepare(blob);
+    let worker = null, timer = 0, expired = false;
+    const job = (async () => {
+      worker = await Tesseract.createWorker(BILL_CFG.lang);
+      if (expired) { await worker.terminate(); return { text: '' }; }
+      const { text, lines } = (await worker.recognize(canvas)).data;
+      // Đọc lại riêng 3 vùng quan trọng: cắt đúng dòng, phóng to, đọc kiểu 1 dòng
+      const folded = lines.map(l => foldVi(l.text));
+      await worker.setParameters({ tessedit_pageseg_mode: '7' });
+      const reread = async (i, zoom, chars = '', darkOnly = false) => {
+        if (!lines[i]) return '';
+        const { x0, y0, x1, y1 } = lines[i].bbox;
+        const pad = (y1 - y0) * 0.4;
+        // Làm tròn trước khi cắt: co giãn lệch nửa pixel đủ làm dính chữ
+        const w = Math.floor(x1 - x0 + 2 * pad), h = Math.floor(y1 - y0 + 2 * pad);
+        const crop = document.createElement('canvas');
+        crop.width = w * zoom;
+        crop.height = h * zoom;
+        crop.getContext('2d').drawImage(canvas, x0 - pad, y0 - pad, w, h, 0, 0, crop.width, crop.height);
+        if (darkOnly) { // xóa chữ xám (nhãn "Đến:") và hoa văn nền, chỉ giữ chữ đậm
+          const cg = crop.getContext('2d'), im = cg.getImageData(0, 0, crop.width, crop.height), q = im.data;
+          for (let j = 0; j < q.length; j += 4) q[j] = q[j + 1] = q[j + 2] = q[j] > 110 ? 255 : 0;
+          cg.putImageData(im, 0, 0);
+        }
+        if (chars) await worker.setParameters({ tessedit_char_whitelist: chars });
+        return (await worker.recognize(crop)).data.text.trim();
+      };
+
+      // Xóa nhãn xám, tìm các khoảng hở rộng hơn 0.28 chiều cao chữ, đọc riêng từng từ
+      const readWords = async i => {
+        const { x0, y0, x1, y1 } = lines[i].bbox;
+        const x = Math.max(0, Math.floor(x0)), y = Math.max(0, Math.floor(y0));
+        const w = Math.ceil(x1) - x, h = Math.ceil(y1) - y;
+        const src = canvas.getContext('2d').getImageData(x, y, w, h).data;
+        const cols = new Array(w).fill(0);
+        let top = h, bottom = 0;
+        for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
+          if (src[(r * w + c) * 4] > 110) continue;
+          cols[c]++; top = Math.min(top, r); bottom = Math.max(bottom, r);
+        }
+        const gap = (bottom - top) * 0.28, spans = [];
+        cols.forEach((n, c) => {
+          if (!n) return;
+          const last = spans[spans.length - 1];
+          if (last && c - last[1] - 1 < gap) last[1] = c; else spans.push([c, c]);
+        });
+        const words = [];
+        for (const [from, to] of spans) {
+          const sw = to - from + 1;
+          if (sw < 3) continue; // chấm, vết bẩn
+          const crop = document.createElement('canvas'), pad = Math.round(h * 0.5);
+          crop.width = sw + 2 * pad; crop.height = h + 2 * pad;
+          const g = crop.getContext('2d');
+          g.fillStyle = '#fff'; g.fillRect(0, 0, crop.width, crop.height);
+          g.drawImage(canvas, x + from, y, sw, h, pad, pad, sw, h);
+          const word = (await worker.recognize(crop)).data.text.replace(/[^\p{L}]/gu, '');
+          if (word && word === word.toUpperCase()) words.push(word);
+        }
+        return words.join(' ');
+      };
+
+      let to = folded.findIndex(isToLine);
+      if (to < 0) to = folded.findIndex(l => /tai\s*khoan/.test(l)) - 1;
+      let name = '';
+      if (to >= 0) {
+        // Đọc từng từ: tách từ theo khoảng hở đo trên ảnh, không trông vào OCR đoán khoảng trắng
+        name = await readWords(to) || recipientFrom(await reread(to, 2));
+      }
+
+      const { from, end } = contentRange(folded);
+      const content = [];
+      for (let i = from; i < end; i++) content.push(await reread(i, 2));
+      // Số tiền đọc CUỐI CÙNG: bộ lọc chỉ-chữ-số làm hỏng các lần đọc chữ sau nó
+      const at = amountLine(folded);
+      let amount = null, when = '';
+      if (at >= 0) {
+        // Số tiền: đọc 2 mức phóng, lấy lần đầu tiên ra số đúng dạng
+        for (const zoom of [1, 2]) {
+          const money = fixMoney(await reread(at, zoom, '0123456789,.VND '));
+          const m = money.match(/^\D{0,2}(\d{1,3}(?:[.,]\d{3})+|\d{1,9}(?!\d))/);
+          if (m) { amount = Number(m[1].replace(/[.,]/g, '')) || null; break; }
+        }
+        // Thời gian: dòng ngày giờ nằm dưới số tiền
+        let d = folded.findIndex((l, k) => k > at && /\/\s?[2z][\do]{3}/.test(l));
+        if (d < 0) d = at + 1;
+        when = fixDate(await reread(d, 2, '0123456789/: '));
+      }
+      return { text, name, amount, when, content: content.join(' ').trim() };
+    })();
+    try {
+      return await Promise.race([job, new Promise((_, fail) => {
+        timer = setTimeout(() => { expired = true; fail(new Error('Đọc ảnh quá lâu, thử lại')); }, BILL_CFG.timeoutMs);
+      })]);
+    } finally {
+      clearTimeout(timer);
+      worker?.terminate();
+    }
+  }
+
+  function askPurpose(bill, text) {
+    const field = 'w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-base mb-2';
+    openModal('Bill này trả cho việc gì?', `
+      <p id="bill-warn" class="text-xs text-amber-600 mb-2"></p>
+      <label class="text-xs">Số tiền (VNĐ)<input id="bill-amount" inputmode="numeric" class="${field}"></label>
+      <label class="text-xs">Người nhận<input id="bill-name" class="${field}"></label>
+      <p id="bill-content" class="text-[11px] text-slate-400 mb-1"></p>
+      <label class="text-xs">Mục đích<input id="bill-why" placeholder="VD: tiền điện, ăn trưa" class="${field}"></label>
+      <label class="text-xs">Danh mục<select id="bill-cat" class="${field}">${CATEGORIES.expense.map(c => `<option>${c}</option>`).join('')}</select></label>
+      <label class="text-xs">Ví<select id="bill-wallet" class="${field}">${state.wallets.map(w => `<option value="${esc(w.id)}">${esc(w.name)}</option>`).join('')}</select></label>
+      <label class="text-xs">Ngày<input id="bill-date" type="date" class="${field}"></label>
+      <label class="text-xs">Giờ<input id="bill-time" type="time" step="1" class="${field}"></label>
+      <details class="text-[11px] text-slate-400 mb-2"><summary>Chữ OCR đọc được</summary><pre id="bill-raw" class="whitespace-pre-wrap"></pre></details>
+      <button id="bill-ok" type="button" class="w-full py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold">Lưu khoản chi</button>`);
+    const $ = id => document.getElementById(id);
+    const warns = [];
+    if (!bill.isBidv) warns.push('Không thấy chữ BIDV/SmartBanking.');
+    if (bill.failed) warns.push('Bill có vẻ là giao dịch THẤT BẠI.');
+    if (bill.amountMismatch) warns.push('Hai lần đọc số tiền khác nhau, kiểm tra kỹ số tiền.');
+    if (!bill.amount) warns.push('Chưa đọc được số tiền, nhập tay.');
+    if (!bill.recipient) warns.push('Chưa đọc được tên người nhận.');
+    if (bill.nameGuessed) warns.push('Tên người nhận là đoán, kiểm tra lại.');
+    if (!bill.date) warns.push('Chưa đọc được ngày, đang để hôm nay.');
+    $('bill-warn').textContent = warns.join(' ');
+    $('bill-amount').value = bill.amount ? bill.amount.toLocaleString('vi-VN') : '';
+    $('bill-name').value = bill.recipient;
+    $('bill-date').value = bill.date || toLocalISODate();
+    $('bill-raw').textContent = text;
+    $('bill-time').value = bill.time;
+    $('bill-content').textContent = bill.content ? `Nội dung trên bill: ${bill.content}` : '';
+    const wallet = state.wallets.find(w => /bidv/i.test(w.name)) || state.wallets.find(w => w.name.toLowerCase().includes('ngân hàng'));
+    if (wallet) $('bill-wallet').value = wallet.id;
+    $('bill-cat').value = 'Khác';
+    let catTouched = false;
+    $('bill-cat').addEventListener('change', () => { catTouched = true; });
+    $('bill-why').addEventListener('input', () => {
+      if (!catTouched) $('bill-cat').value = guessExpense($('bill-why').value.toLowerCase()) || 'Khác';
+    });
+    // Nội dung mặc định "<TÊN> Chuyen tien" không nói lên mục đích nên để trống cho người dùng nhập
+    if (bill.content && !/^[A-Z ]+ chuyen ?(tien|khoan)$/i.test(bill.content.trim())) {
+      $('bill-why').value = addVietnameseMarks(bill.content);
+      $('bill-why').dispatchEvent(new Event('input'));
+    }
+
+    $('bill-ok').addEventListener('click', () => {
+      const amount = Number($('bill-amount').value.replace(/[.,\s]/g, ''));
+      const why = $('bill-why').value.trim();
+      const date = $('bill-date').value;
+      const time = $('bill-time').value;
+      if (!Number.isSafeInteger(amount) || amount <= 0) return showToast('Số tiền chưa hợp lệ');
+      if (!why) { $('bill-why').focus(); return showToast('Nhập mục đích thanh toán'); }
+      if (!date) return showToast('Chọn ngày');
+      const note = [why.charAt(0).toUpperCase() + why.slice(1), $('bill-name').value.trim()].filter(Boolean).join(' · ');
+      const typed = smartInput.value;
+      smartInput.value = note;
+      draftTx = { type: 'expense', amount, hasAmount: true, category: $('bill-cat').value, walletId: $('bill-wallet').value,
+        toWalletId: '', person: '', note, date, debts: [] };
+      closeModal();
+      commitDraftTransaction();
+      if (time && state.transactions[0]?.note === note) {
+        state.transactions[0].time = time;
+        saveState();
+        renderAll();
+      }
+      smartInput.value = typed;
+      handleSmartInput();
+    });
+  }
+
+  file.addEventListener('change', async () => {
+    const blob = file.files[0];
+    file.value = '';
+    if (!blob) return;
+    btn.disabled = true;
+    showToast('Đang đọc bill…');
+    try {
+      const { text, name, amount, when, content } = await ocr(blob);
+      const bill = parseBidvBill(text);
+      if (name) bill.recipient = name;
+      const t = parseBidvBill(when || '');
+      if (t.date) { bill.date = t.date; bill.time = t.time || bill.time; }
+      if (content) bill.content = content;
+      if (amount) {
+        bill.amountMismatch = !!bill.amount && bill.amount !== amount;
+        bill.amount = amount;
+      }
+      askPurpose(bill, text);
+    } catch (e) {
+      showToast(e?.message || 'Không đọc được ảnh');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
 </body>
 </html>
